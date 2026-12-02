@@ -156,7 +156,7 @@ def lambda_handler(event, context):
                 "response_incomplete": total > len(jobs),
             })
 
-    # Stop before replacing the output if files come from different runs.
+    # Stop before saving if files come from different runs.
     if len(run_ids) != 1:
         raise ValueError("Source files belong to different ingestion runs")
 
@@ -165,22 +165,45 @@ def lambda_handler(event, context):
     for row in rows:
         lines.append(json.dumps(row, ensure_ascii=False))
 
+    body = "\n".join(lines).encode("utf-8")
+
+    # Use the first source file to identify the ingestion snapshot.
+    first_key = sources[0]["source_key"]
+    date_folder = first_key.split("/")[-2]
+    ingestion_id = first_key.split("/")[-1].removesuffix(".json")
+
+    history_key = (
+        f"cleaned/vacancies/history/{date_folder}/"
+        f"{ingestion_id}/vacancies.jsonl"
+    )
+
     output_key = "cleaned/vacancies/current/vacancies.jsonl"
 
+    # Save history first. Reprocessing the same run uses the same key.
+    s3.put_object(
+        Bucket=BUCKET,
+        Key=history_key,
+        Body=body,
+        ContentType="application/x-ndjson",
+    )
+
+    # Replace the current snapshot only after history was saved.
     s3.put_object(
         Bucket=BUCKET,
         Key=output_key,
-        Body="\n".join(lines).encode("utf-8"),
+        Body=body,
         ContentType="application/x-ndjson",
     )
 
     report = {
         "processed_at": datetime.now(timezone.utc).isoformat(),
+        "ingestion_id": ingestion_id,
         "input_records": input_count,
         "accepted_records": len(rows),
         "rejected_records": len(rejected),
         "duplicate_records": duplicate_count,
         "output_key": output_key,
+        "history_key": history_key,
         "sources": sources,
         "rejections": rejected,
     }
