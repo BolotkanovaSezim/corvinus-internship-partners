@@ -255,3 +255,13 @@ Probability and impact are qualitative assessments for this prototype.
 - Student counts repeat across employers in the combined output.
 - Language requirements, work authorisation and eligibility for
   international students are not verified.
+## Project files and dashboard updates
+
+The repository contains two Lambda scripts, the consolidated Athena
+SQL file, and the Power BI report with its PDF export.
+
+The synthetic survey CSV is an input to the analysis.
+API credentials are stored in Lambda environment variables.
+
+API ingestion and cleaning run daily. Updating the dashboard requires
+exporting the three Athena results to CSV and refreshing Power BI.
