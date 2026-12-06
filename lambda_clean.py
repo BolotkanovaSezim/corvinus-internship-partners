@@ -30,11 +30,10 @@ def read_latest(folder):
         Bucket=BUCKET, Prefix=f"raw/{folder}/"
     ):
         for file in page.get("Contents", []):
-            if file["Key"].endswith(".json"):
-                if latest is None:
-                    latest = file
-                elif file["LastModified"] > latest["LastModified"]:
-                    latest = file
+            if not file["Key"].endswith(".json"):
+                continue
+            if latest is None or file["LastModified"] > latest["LastModified"]:
+                latest = file
 
     if latest is None:
         raise ValueError(f"No source file: {folder}")
@@ -104,30 +103,27 @@ def lambda_handler(event, context):
             job_id = job.get("id")
             title = job.get("title")
 
-            valid = type(job_id) is int
+            reason = ""
+            if type(job_id) is not int:
+                reason = "Invalid ID or missing title, text or URL"
 
             for value in [title, text, url]:
                 if not isinstance(value, str) or not value.strip():
-                    valid = False
+                    reason = "Invalid ID or missing title, text or URL"
 
-            if not valid:
+            if not reason:
+                # Remove HTML and extra spaces.
+                text = re.sub(r"<[^>]+>", " ", text)
+                text = html.unescape(text)
+                text = re.sub(r"\s+", " ", text).strip()
+                if not text:
+                    reason = "Empty text after cleaning"
+
+            if reason:
                 rejected.append({
                     "source_key": key,
                     "job_id": job_id,
-                    "reason": "Invalid ID or missing title, text or URL",
-                })
-                continue
-
-            # Remove HTML and extra spaces.
-            text = re.sub(r"<[^>]+>", " ", text)
-            text = html.unescape(text)
-            text = re.sub(r"\s+", " ", text).strip()
-
-            if not text:
-                rejected.append({
-                    "source_key": key,
-                    "job_id": job_id,
-                    "reason": "Empty text after cleaning",
+                    "reason": reason,
                 })
                 continue
 
@@ -179,21 +175,14 @@ def lambda_handler(event, context):
 
     output_key = "cleaned/vacancies/current/vacancies.jsonl"
 
-    # Save history first. Reprocessing the same run uses the same key.
-    s3.put_object(
-        Bucket=BUCKET,
-        Key=history_key,
-        Body=body,
-        ContentType="application/x-ndjson",
-    )
-
-    # Replace the current snapshot only after history was saved.
-    s3.put_object(
-        Bucket=BUCKET,
-        Key=output_key,
-        Body=body,
-        ContentType="application/x-ndjson",
-    )
+    # Save history first, then replace the current snapshot.
+    for key in [history_key, output_key]:
+        s3.put_object(
+            Bucket=BUCKET,
+            Key=key,
+            Body=body,
+            ContentType="application/x-ndjson",
+        )
 
     report = {
         "processed_at": datetime.now(timezone.utc).isoformat(),
