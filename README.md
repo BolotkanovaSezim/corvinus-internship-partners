@@ -477,6 +477,12 @@ I would collect responses without names, publish aggregates and suppress small g
 
 ## 14. AI assistance
 
-AI assisted with the synthetic survey, classification keywords, employer phrases, code and documentation. The [survey generation prompt](survey_generation_prompt.md) records the requested IDs, programme/language consistency, varied preferences and privacy constraints.
+I used AI to generate the [synthetic survey](survey_generation_prompt.md) and help analyse SQL query results during rule development.
 
-The running pipeline applies fixed Python and SQL rules and makes no AI calls. I developed the project individually; a university pilot would additionally require a career-centre owner and employer participation.
+I ran exploratory queries in Athena and uploaded the exported results to AI. It helped identify:
+
+- Career-direction keywords in vacancy titles left unclassified by the initial rules.
+- Client-company names and matching phrases in advertisements published by agencies such as Prodiák and Mind-Diák.
+- Wording that indicates language requirements, separating it from references to locations or university enrolment.
+
+I used these suggestions to write and refine the SQL categorisation rules.
