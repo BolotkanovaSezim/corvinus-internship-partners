@@ -331,7 +331,8 @@ The final SQL screening produced:
 | Citi | 1 | **1** | 0 |
 | **Total** | **35** | **31** | **4** |
 
-<!-- Insert the International Students SQL result screenshot here. -->
+<img width="744" height="146" alt="image(20261206-223251)" src="https://github.com/user-attachments/assets/b6938ba0-324d-4219-b63e-4b59f669df4c" />
+
 
 **I recommend using these four employers as the initial contact list for discussions about internship access for English-speaking students.**
 
