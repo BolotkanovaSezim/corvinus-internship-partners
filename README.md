@@ -53,7 +53,8 @@ The Power BI report follows two questions: **what interests students, and which 
 
 ### Student career interests
 
-<!-- Add the Student Career Interests dashboard image here. -->
+<img width="1800" height="1032" alt="student-interests" src="https://github.com/user-attachments/assets/c6a848c0-50f6-4e13-9443-9def7dba429a" />
+
 
 The first page summarises career directions and interest in four event formats.
 
@@ -71,7 +72,8 @@ Guest lectures received 88 selections, practical workshops 86, and company visit
 
 ### Potential employer partners
 
-<!-- Add the Potential Employer Partners dashboard image here. -->
+<img width="1800" height="1032" alt="employer-discovery" src="https://github.com/user-attachments/assets/cfd4a7d1-3d6f-4aee-b41a-fa2f3e11bc8b" />
+
 
 The second page presents a filterable employer research list with career directions, advertisement counts and identification basis.
 
@@ -161,7 +163,14 @@ Three prototype acceptance targets cover **freshness, correctness and coverage**
 | **Correctness:** ID uniqueness and required-field completeness. | **0 duplicate IDs; 0 missing required fields.** | **173 records, 173 distinct IDs and 0 incomplete records** on 5 December. |
 | **Coverage:** preservation of survey responses and directions. | **100% retained**, including directions without identified employers. | **250/250 responses and 13/13 directions** retained on 5 December. |
 
-<!-- Add the original KPI query screenshots here. -->
+<details>
+<summary>View KPI validation screenshots</summary>
+
+<img width="725" height="367" alt="freshness-2026-12-05" src="https://github.com/user-attachments/assets/77ae3603-78e6-42c5-b711-1abfd224b566" />
+<img width="713" height="395" alt="quality-2026-12-05" src="https://github.com/user-attachments/assets/220bc41a-f18e-4dd5-8211-b0224701e21d" />
+<img width="716" height="433" alt="survey-coverage-2026-12-05" src="https://github.com/user-attachments/assets/085f8851-1ff0-48fd-8592-9c78b682960e" />
+
+</details>
 
 ### Why these targets?
 
@@ -182,8 +191,12 @@ The 6 December cleaning report separately records **171 accepted records and 0 r
 | 5 December: manual run | 238 | 65 | 173 |
 | 6 December: run at the scheduled time | 238 | 67 | 171 |
 
-<!-- Add Lambda execution evidence and the CloudWatch log export here. -->
+<details>
+<summary>View Lambda execution evidence</summary>
+<img width="959" height="482" alt="manual-run-2026-12-05" src="https://github.com/user-attachments/assets/351fa18f-5d7f-4e52-bd88-5d46e893001e" />
 
+
+</details>
 The 6 December log records:
 
 - **8 API responses saved.**
