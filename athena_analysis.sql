@@ -1,7 +1,5 @@
 -- Corvinus Career Partners: final setup and dashboard exports.
--- Run one statement at a time in Athena (engine v3).
--- Requires the raw survey CSV and cleaned vacancy JSONL in S3.
--- Views are live; downloaded CSVs and Power BI imports are manual snapshots.
+-- Downloaded CSVs and Power BI imports are manual snapshots.
 
 CREATE DATABASE IF NOT EXISTS career_partners;
 
@@ -46,8 +44,9 @@ STORED AS TEXTFILE
 LOCATION 's3://corvinus-career-partners-sezim-2026/raw/internal/student_survey/'
 TBLPROPERTIES ('skip.header.line.count'='1');
 
--- 2. Classify vacancies. The first matching rule wins.
--- These are title-based screening rules, not verified eligibility criteria.
+-- Career level and direction are classified separately.
+-- Unmatched titles receive 'review' for career level
+-- or 'unclassified' for career direction.
 CREATE OR REPLACE VIEW career_partners.vacancies_enriched AS
 WITH classified AS (
     SELECT *,
@@ -94,9 +93,9 @@ SELECT preferred_direction,
 FROM career_partners.student_survey
 GROUP BY preferred_direction;
 
--- 4. Resolve employer names and count advertisements.
--- Explicit phrases identify clients of known agencies; other names are source-reported.
--- Review these sample-specific phrases when the data changes.
+-- 4. Identify employers from advertisement text and count their ads.
+-- These patterns are based on the initial sample and may need updating
+-- if new agencies or different wording appear in future API responses.
 CREATE OR REPLACE VIEW career_partners.employer_opportunities AS
 WITH rules (agency, phrase, employer) AS (
     VALUES
@@ -148,8 +147,9 @@ SELECT a.employer, a.job_direction, a.identification_basis,
 FROM employer_ads a
 JOIN career_partners.event_interest e ON a.job_direction = e.preferred_direction;
 
--- 5. Combine employer opportunities with event preferences.
--- Student counts repeat across employers: never SUM them across this view.
+-- 5. Combine employers with student event preferences by career direction.
+-- Student counts are shared by employers in the same direction,
+-- so adding them across employers would count the same students multiple times.
 CREATE OR REPLACE VIEW career_partners.employer_engagement_overview AS
 SELECT o.employer, o.job_direction, o.identification_basis,
     o.advertisement_count, e.respondents AS interested_students,
@@ -158,7 +158,7 @@ SELECT o.employer, o.job_direction, o.identification_basis,
 FROM career_partners.employer_opportunities o
 JOIN career_partners.event_interest e ON o.job_direction = e.preferred_direction;
 
--- 6. Dashboard exports: run and download each result separately.
+-- 6. Dashboard exports: for PBi visualisations
 -- student_demand.csv
 SELECT * FROM career_partners.event_interest
 ORDER BY respondents DESC;
@@ -177,7 +177,7 @@ LEFT JOIN career_partners.employer_opportunities e
 GROUP BY s.preferred_direction, s.respondents
 ORDER BY s.respondents DESC;
 
--- 7. Quality and freshness checks; these are not business impact measures.
+-- 7. Quality and freshness checks.
 SELECT COUNT(*) AS total_records,
     COUNT(DISTINCT record_id) AS unique_ids,
     SUM(CASE WHEN NULLIF(TRIM(record_id), '') IS NULL
@@ -193,8 +193,7 @@ SELECT
     (SELECT COUNT(DISTINCT preferred_direction) FROM career_partners.student_survey) AS survey_directions,
     (SELECT COUNT(*) FROM career_partners.event_interest) AS overview_directions;
 
--- Design target: daily ingestion plus a one-hour buffer (25 hours).
--- This measures ingestion age, not whether an advertisement is still open.
+-- Freshness target: 24-hour update cycle plus a 1-hour delay allowance.
 SELECT source, MAX(source_fetched_at) AS latest_fetch,
     ROUND(DATE_DIFF('second', MIN(FROM_ISO8601_TIMESTAMP(source_fetched_at)),
         CURRENT_TIMESTAMP) / 3600.0, 2) AS oldest_fetch_age_hours,
