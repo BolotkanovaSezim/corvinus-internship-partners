@@ -1,0 +1,251 @@
+response_id,survey_date,study_programme,study_year,programme_language,student_group,knows_english,knows_hungarian,preferred_direction,preferred_opportunity,preferred_location,career_fair,practical_workshop,guest_lecture,company_visit
+SYN001,2026-11-01,International Relations,3,english,domestic,true,true,finance,internship,budapest,true,true,false,false
+SYN002,2026-11-01,Business Informatics,1,english,international,true,false,marketing_sales,internship,other_cities_hungary,false,false,false,false
+SYN003,2026-11-02,Applied Economics,3,english,domestic,true,true,business_development,entry_level_job,budapest,false,false,false,false
+SYN004,2026-11-02,Business and Management,1,hungarian,domestic,true,true,marketing_sales,internship,budapest,true,true,true,false
+SYN005,2026-11-02,Applied Economics,3,english,domestic,true,true,customer_support,entry_level_job,budapest,true,false,false,false
+SYN006,2026-11-02,International Business,2,english,domestic,true,true,marketing_sales,entry_level_job,budapest,false,false,false,false
+SYN007,2026-11-02,International Relations,1,english,domestic,true,true,finance,entry_level_job,other_cities_hungary,true,false,true,false
+SYN008,2026-11-02,Business and Management,4,english,domestic,true,true,finance,entry_level_job,budapest,true,true,false,false
+SYN009,2026-11-02,International Relations,3,english,domestic,true,true,undecided,entry_level_job,budapest,false,false,false,false
+SYN010,2026-11-02,Data Science in Business,3,english,domestic,true,true,logistics,entry_level_job,other_cities_hungary,false,false,false,false
+SYN011,2026-11-02,Data Science in Business,2,english,domestic,true,true,undecided,internship,budapest,false,false,true,false
+SYN012,2026-11-02,International Business,3,english,international,true,true,hr,entry_level_job,budapest,true,false,true,true
+SYN013,2026-11-02,Business and Management,1,english,international,true,false,customer_support,internship,budapest,true,true,false,false
+SYN014,2026-11-02,Business and Management,2,hungarian,domestic,true,true,marketing_sales,entry_level_job,budapest,true,false,true,true
+SYN015,2026-11-02,Communication and Media Science,1,hungarian,domestic,true,true,undecided,entry_level_job,budapest,true,true,false,true
+SYN016,2026-11-02,Data Science in Business,2,english,international,true,false,marketing_sales,entry_level_job,budapest,true,false,true,true
+SYN017,2026-11-02,Business Informatics,2,english,international,true,false,legal_compliance,internship,budapest,false,true,true,false
+SYN018,2026-11-03,Business and Management,1,english,domestic,true,true,events,entry_level_job,budapest,true,false,false,true
+SYN019,2026-11-03,International Business,2,english,domestic,true,true,hr,entry_level_job,budapest,false,false,false,true
+SYN020,2026-11-03,Communication and Media Science,3,hungarian,domestic,true,true,marketing_sales,entry_level_job,other_cities_hungary,true,true,false,false
+SYN021,2026-11-03,Business and Management,1,hungarian,domestic,true,true,legal_compliance,internship,other_cities_hungary,false,true,false,false
+SYN022,2026-11-03,Communication and Media Science,1,english,international,true,false,project_operations,internship,budapest,false,false,false,false
+SYN023,2026-11-03,Communication and Media Science,3,english,domestic,true,true,marketing_sales,internship,budapest,true,false,true,false
+SYN024,2026-11-03,International Relations,3,english,domestic,true,true,hr,internship,budapest,true,false,false,true
+SYN025,2026-11-03,"Philosophy, Politics, Economy",2,english,international,true,false,finance,entry_level_job,budapest,true,false,true,false
+SYN026,2026-11-03,Business and Management,3,english,domestic,true,true,finance,entry_level_job,budapest,true,false,false,false
+SYN027,2026-11-03,Business and Management,4,hungarian,domestic,true,true,business_development,entry_level_job,budapest,false,true,true,true
+SYN028,2026-11-03,Business and Management,3,hungarian,domestic,false,true,business_development,entry_level_job,budapest,true,false,true,false
+SYN029,2026-11-04,"Philosophy, Politics, Economy",3,english,domestic,true,true,undecided,entry_level_job,other_cities_hungary,true,true,false,false
+SYN030,2026-11-04,Business and Management,1,english,domestic,true,true,project_operations,internship,budapest,false,true,false,true
+SYN031,2026-11-04,Applied Economics,3,english,domestic,true,true,business_development,internship,budapest,false,false,true,true
+SYN032,2026-11-04,Business and Management,3,english,international,true,false,events,internship,budapest,true,false,false,false
+SYN033,2026-11-04,International Relations,1,english,international,true,false,finance,internship,budapest,false,false,false,false
+SYN034,2026-11-04,"Philosophy, Politics, Economy",3,english,domestic,true,true,project_operations,internship,budapest,true,true,true,true
+SYN035,2026-11-04,Business Informatics,3,hungarian,domestic,true,true,events,entry_level_job,budapest,false,true,true,false
+SYN036,2026-11-04,International Business,4,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,false,false
+SYN037,2026-11-04,Communication and Media Science,3,english,domestic,true,true,marketing_sales,entry_level_job,budapest,true,false,true,true
+SYN038,2026-11-04,Communication and Media Science,2,english,international,true,false,events,entry_level_job,budapest,false,true,false,false
+SYN039,2026-11-04,Business Informatics,4,english,domestic,true,true,finance,entry_level_job,budapest,true,false,true,false
+SYN040,2026-11-04,Applied Economics,2,hungarian,domestic,true,true,customer_support,internship,budapest,true,true,false,false
+SYN041,2026-11-04,Business and Management,1,hungarian,domestic,true,true,administration,internship,other_cities_hungary,false,true,true,false
+SYN042,2026-11-05,Business Informatics,2,hungarian,domestic,true,true,business_development,entry_level_job,budapest,true,false,false,true
+SYN043,2026-11-05,Business Informatics,2,hungarian,domestic,true,true,finance,entry_level_job,budapest,true,true,false,false
+SYN044,2026-11-05,Business and Management,1,english,international,true,false,undecided,internship,budapest,true,true,false,false
+SYN045,2026-11-05,Business and Management,1,english,domestic,true,true,logistics,entry_level_job,other_cities_hungary,true,false,false,true
+SYN046,2026-11-05,International Relations,2,english,international,true,false,finance,entry_level_job,budapest,false,true,true,false
+SYN047,2026-11-05,Business Informatics,1,hungarian,domestic,true,true,it_data,entry_level_job,other_cities_hungary,true,false,true,false
+SYN048,2026-11-05,Business and Management,2,hungarian,domestic,true,true,hr,internship,budapest,false,false,false,false
+SYN049,2026-11-05,Business and Management,4,hungarian,domestic,false,true,undecided,internship,other_cities_hungary,true,true,true,false
+SYN050,2026-11-05,"Philosophy, Politics, Economy",1,english,international,true,false,finance,internship,budapest,false,true,true,true
+SYN051,2026-11-05,Communication and Media Science,1,english,international,true,false,business_development,internship,budapest,false,false,false,true
+SYN052,2026-11-05,Communication and Media Science,3,english,domestic,true,true,business_development,internship,budapest,true,false,true,false
+SYN053,2026-11-05,Business Informatics,1,english,domestic,true,true,it_data,entry_level_job,budapest,false,true,false,false
+SYN054,2026-11-06,Business and Management,1,hungarian,domestic,false,true,finance,entry_level_job,budapest,true,false,true,false
+SYN055,2026-11-06,Applied Economics,3,english,domestic,true,true,customer_support,entry_level_job,budapest,true,true,false,true
+SYN056,2026-11-06,Business and Management,1,english,international,true,false,finance,entry_level_job,budapest,true,false,false,false
+SYN057,2026-11-06,Applied Economics,2,english,domestic,true,true,it_data,entry_level_job,other_cities_hungary,false,false,false,false
+SYN058,2026-11-06,Business and Management,2,hungarian,domestic,true,true,marketing_sales,internship,budapest,true,true,true,true
+SYN059,2026-11-06,Data Science in Business,2,english,international,true,false,administration,internship,budapest,true,true,false,false
+SYN060,2026-11-06,Communication and Media Science,3,english,domestic,true,true,finance,internship,other_cities_hungary,false,false,false,false
+SYN061,2026-11-06,Communication and Media Science,2,english,domestic,true,true,events,entry_level_job,budapest,false,false,false,false
+SYN062,2026-11-06,Business and Management,1,hungarian,domestic,true,true,project_operations,internship,other_cities_hungary,true,true,false,false
+SYN063,2026-11-06,Data Science in Business,2,english,international,true,false,hr,entry_level_job,budapest,true,true,true,false
+SYN064,2026-11-06,Communication and Media Science,2,hungarian,domestic,true,true,it_data,entry_level_job,budapest,false,false,false,false
+SYN065,2026-11-06,Business and Management,4,english,domestic,true,true,finance,entry_level_job,budapest,false,false,true,false
+SYN066,2026-11-07,Business Informatics,2,english,international,true,false,undecided,internship,budapest,true,false,true,true
+SYN067,2026-11-07,Applied Economics,2,hungarian,domestic,true,true,hr,entry_level_job,other_cities_hungary,false,false,false,true
+SYN068,2026-11-07,Business Informatics,4,english,international,true,false,undecided,entry_level_job,budapest,false,false,false,false
+SYN069,2026-11-07,Applied Economics,3,hungarian,domestic,false,true,events,internship,budapest,true,false,true,false
+SYN070,2026-11-08,Communication and Media Science,2,hungarian,domestic,false,true,finance,internship,other_cities_hungary,false,false,true,false
+SYN071,2026-11-08,Data Science in Business,1,english,international,true,false,finance,internship,budapest,false,false,true,false
+SYN072,2026-11-08,International Business,1,english,domestic,true,true,business_development,entry_level_job,budapest,true,false,false,false
+SYN073,2026-11-08,Communication and Media Science,2,hungarian,domestic,true,true,finance,internship,other_cities_hungary,true,true,true,true
+SYN074,2026-11-09,"Philosophy, Politics, Economy",3,english,international,true,true,hr,entry_level_job,budapest,true,false,true,false
+SYN075,2026-11-09,Business Informatics,3,hungarian,domestic,true,true,it_data,entry_level_job,budapest,false,false,true,false
+SYN076,2026-11-09,Applied Economics,2,english,domestic,true,true,legal_compliance,internship,budapest,false,false,false,false
+SYN077,2026-11-09,Data Science in Business,1,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,false,true
+SYN078,2026-11-09,Business Informatics,1,english,domestic,true,true,marketing_sales,internship,budapest,true,false,false,false
+SYN079,2026-11-09,Business and Management,3,hungarian,domestic,true,true,marketing_sales,internship,budapest,true,true,true,false
+SYN080,2026-11-09,Communication and Media Science,3,hungarian,domestic,true,true,administration,internship,budapest,true,false,false,false
+SYN081,2026-11-09,International Relations,2,english,international,true,false,legal_compliance,entry_level_job,budapest,true,true,true,false
+SYN082,2026-11-10,Data Science in Business,3,english,international,true,false,finance,internship,budapest,true,true,false,false
+SYN083,2026-11-10,Applied Economics,3,english,domestic,true,true,administration,entry_level_job,other_cities_hungary,true,true,false,false
+SYN084,2026-11-10,Communication and Media Science,2,hungarian,domestic,true,true,hr,internship,other_cities_hungary,false,true,false,true
+SYN085,2026-11-10,Communication and Media Science,3,english,domestic,true,true,customer_support,internship,budapest,true,false,true,true
+SYN086,2026-11-10,International Relations,2,english,domestic,true,true,undecided,entry_level_job,budapest,true,true,false,false
+SYN087,2026-11-10,Business Informatics,2,english,domestic,true,true,logistics,entry_level_job,budapest,false,true,false,false
+SYN088,2026-11-10,Business and Management,4,hungarian,domestic,false,true,events,entry_level_job,budapest,true,true,true,true
+SYN089,2026-11-10,International Business,3,english,domestic,true,true,marketing_sales,internship,other_cities_hungary,true,false,true,false
+SYN090,2026-11-10,Business Informatics,4,hungarian,domestic,false,true,marketing_sales,entry_level_job,budapest,true,false,false,false
+SYN091,2026-11-10,Business Informatics,1,english,domestic,true,true,engineering,entry_level_job,budapest,true,false,false,true
+SYN092,2026-11-10,Data Science in Business,4,english,domestic,true,true,it_data,entry_level_job,budapest,true,false,false,true
+SYN093,2026-11-11,"Philosophy, Politics, Economy",1,english,international,true,false,legal_compliance,internship,budapest,true,true,true,false
+SYN094,2026-11-11,"Philosophy, Politics, Economy",2,english,international,true,false,finance,entry_level_job,other_cities_hungary,true,false,false,false
+SYN095,2026-11-11,"Philosophy, Politics, Economy",3,english,domestic,true,true,finance,entry_level_job,budapest,true,true,true,false
+SYN096,2026-11-11,Communication and Media Science,1,english,international,true,false,business_development,internship,budapest,false,false,true,false
+SYN097,2026-11-11,International Business,2,english,international,true,false,logistics,entry_level_job,budapest,false,false,false,true
+SYN098,2026-11-11,Business and Management,1,english,domestic,true,true,hr,internship,other_cities_hungary,true,true,false,false
+SYN099,2026-11-12,International Relations,3,english,domestic,true,true,events,entry_level_job,budapest,true,true,true,false
+SYN100,2026-11-12,International Relations,2,english,international,true,false,marketing_sales,internship,budapest,false,false,false,false
+SYN101,2026-11-12,Data Science in Business,4,english,international,true,false,it_data,internship,budapest,false,false,false,false
+SYN102,2026-11-12,Data Science in Business,1,english,domestic,true,true,finance,internship,budapest,false,false,false,false
+SYN103,2026-11-12,Applied Economics,3,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,true,true
+SYN104,2026-11-12,Applied Economics,2,english,domestic,true,true,business_development,internship,budapest,false,false,false,true
+SYN105,2026-11-12,Business Informatics,1,english,domestic,true,true,it_data,internship,budapest,true,false,true,false
+SYN106,2026-11-12,International Relations,1,english,international,true,false,legal_compliance,internship,other_cities_hungary,true,false,false,false
+SYN107,2026-11-12,Applied Economics,2,english,domestic,true,true,marketing_sales,internship,other_cities_hungary,true,false,false,false
+SYN108,2026-11-12,Business and Management,4,hungarian,domestic,true,true,project_operations,internship,budapest,true,false,false,false
+SYN109,2026-11-12,Data Science in Business,1,english,international,true,false,events,internship,budapest,true,false,false,false
+SYN110,2026-11-13,Data Science in Business,1,english,domestic,true,true,administration,internship,other_cities_hungary,false,true,false,false
+SYN111,2026-11-13,International Relations,1,english,international,true,false,marketing_sales,internship,budapest,false,false,true,false
+SYN112,2026-11-13,Applied Economics,2,english,international,true,false,business_development,internship,budapest,true,false,false,true
+SYN113,2026-11-13,International Relations,1,english,domestic,true,true,hr,internship,budapest,true,false,true,false
+SYN114,2026-11-13,Business and Management,4,english,domestic,true,true,it_data,entry_level_job,budapest,false,false,true,false
+SYN115,2026-11-13,Applied Economics,2,hungarian,domestic,true,true,marketing_sales,internship,other_cities_hungary,true,false,true,true
+SYN116,2026-11-13,Business Informatics,3,english,domestic,true,true,it_data,internship,other_cities_hungary,true,true,true,true
+SYN117,2026-11-13,International Business,2,english,domestic,true,true,undecided,entry_level_job,budapest,true,true,false,false
+SYN118,2026-11-13,Business and Management,4,english,domestic,true,true,it_data,internship,budapest,true,false,true,true
+SYN119,2026-11-13,Business and Management,3,english,domestic,true,true,business_development,internship,budapest,false,false,false,false
+SYN120,2026-11-13,Business and Management,1,hungarian,domestic,true,true,it_data,internship,budapest,false,false,false,false
+SYN121,2026-11-14,Applied Economics,2,english,domestic,true,true,finance,internship,budapest,false,false,true,false
+SYN122,2026-11-14,Communication and Media Science,3,hungarian,domestic,true,true,marketing_sales,internship,other_cities_hungary,true,false,true,false
+SYN123,2026-11-14,Business Informatics,2,english,domestic,true,true,undecided,internship,budapest,true,false,false,false
+SYN124,2026-11-14,Business and Management,4,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,false,false
+SYN125,2026-11-15,Business and Management,1,hungarian,domestic,true,true,hr,internship,budapest,false,true,true,false
+SYN126,2026-11-15,Business and Management,4,english,international,true,false,customer_support,entry_level_job,budapest,false,false,false,false
+SYN127,2026-11-15,Data Science in Business,2,english,international,true,false,it_data,entry_level_job,other_cities_hungary,true,false,false,true
+SYN128,2026-11-16,International Business,4,english,domestic,true,true,events,internship,budapest,true,true,true,true
+SYN129,2026-11-16,Communication and Media Science,3,hungarian,domestic,true,true,business_development,entry_level_job,budapest,true,true,false,true
+SYN130,2026-11-16,Applied Economics,3,english,domestic,true,true,marketing_sales,entry_level_job,budapest,false,false,false,false
+SYN131,2026-11-16,International Relations,2,english,domestic,true,true,marketing_sales,internship,budapest,false,false,false,false
+SYN132,2026-11-16,Communication and Media Science,1,hungarian,domestic,false,true,customer_support,entry_level_job,budapest,false,false,true,true
+SYN133,2026-11-16,International Relations,2,english,domestic,true,true,hr,entry_level_job,budapest,true,true,true,true
+SYN134,2026-11-16,Business and Management,1,english,domestic,true,true,hr,entry_level_job,other_cities_hungary,true,true,true,false
+SYN135,2026-11-16,Business and Management,4,english,domestic,true,true,customer_support,internship,budapest,true,true,false,true
+SYN136,2026-11-16,Data Science in Business,4,english,international,true,true,business_development,internship,budapest,false,false,true,false
+SYN137,2026-11-16,Communication and Media Science,3,english,international,true,false,administration,internship,budapest,true,false,false,false
+SYN138,2026-11-16,Communication and Media Science,1,hungarian,domestic,true,true,marketing_sales,entry_level_job,budapest,true,false,false,false
+SYN139,2026-11-16,Data Science in Business,2,english,domestic,true,true,it_data,internship,budapest,false,true,false,false
+SYN140,2026-11-16,Business and Management,4,hungarian,domestic,true,true,project_operations,entry_level_job,other_cities_hungary,true,true,false,true
+SYN141,2026-11-16,Communication and Media Science,2,hungarian,domestic,true,true,marketing_sales,entry_level_job,other_cities_hungary,false,true,false,false
+SYN142,2026-11-17,Applied Economics,1,hungarian,domestic,true,true,it_data,entry_level_job,other_cities_hungary,false,false,false,false
+SYN143,2026-11-17,Applied Economics,3,hungarian,domestic,true,true,marketing_sales,internship,budapest,true,false,false,false
+SYN144,2026-11-17,Applied Economics,2,hungarian,domestic,true,true,finance,internship,other_cities_hungary,false,false,false,true
+SYN145,2026-11-17,International Business,2,english,international,true,false,finance,entry_level_job,budapest,true,false,false,true
+SYN146,2026-11-17,International Relations,3,english,domestic,true,true,logistics,entry_level_job,budapest,true,false,false,true
+SYN147,2026-11-17,Business Informatics,3,english,domestic,true,true,it_data,internship,budapest,true,false,false,false
+SYN148,2026-11-17,Business and Management,1,english,domestic,true,true,customer_support,internship,other_cities_hungary,false,false,false,false
+SYN149,2026-11-17,Communication and Media Science,1,english,domestic,true,true,undecided,entry_level_job,budapest,false,true,false,false
+SYN150,2026-11-17,International Business,3,english,international,true,false,logistics,internship,budapest,false,false,true,true
+SYN151,2026-11-18,International Relations,3,english,domestic,true,true,finance,internship,budapest,false,false,false,false
+SYN152,2026-11-18,Data Science in Business,2,english,domestic,true,true,finance,internship,budapest,false,false,true,false
+SYN153,2026-11-18,Business and Management,1,hungarian,domestic,true,true,business_development,internship,budapest,true,true,false,false
+SYN154,2026-11-18,Data Science in Business,1,english,domestic,true,true,administration,internship,budapest,true,false,true,false
+SYN155,2026-11-18,Business and Management,2,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,true,true
+SYN156,2026-11-18,Data Science in Business,1,english,international,true,false,undecided,internship,budapest,false,false,false,false
+SYN157,2026-11-19,International Relations,1,english,domestic,true,true,project_operations,entry_level_job,other_cities_hungary,true,false,false,false
+SYN158,2026-11-19,Applied Economics,1,hungarian,domestic,false,true,undecided,internship,other_cities_hungary,true,false,false,true
+SYN159,2026-11-19,Business and Management,2,english,international,true,false,it_data,entry_level_job,budapest,false,true,false,true
+SYN160,2026-11-19,Communication and Media Science,1,english,domestic,true,true,marketing_sales,entry_level_job,budapest,false,false,false,true
+SYN161,2026-11-19,International Business,3,english,international,true,false,finance,entry_level_job,budapest,false,false,true,false
+SYN162,2026-11-19,Applied Economics,2,hungarian,domestic,true,true,logistics,internship,other_cities_hungary,false,false,true,false
+SYN163,2026-11-19,Data Science in Business,4,english,domestic,true,true,marketing_sales,entry_level_job,other_cities_hungary,false,false,true,true
+SYN164,2026-11-19,International Relations,3,english,international,true,false,administration,entry_level_job,budapest,true,false,false,false
+SYN165,2026-11-19,Business Informatics,4,hungarian,domestic,false,true,project_operations,internship,other_cities_hungary,true,true,false,false
+SYN166,2026-11-19,International Relations,2,english,domestic,true,true,administration,entry_level_job,other_cities_hungary,true,false,false,false
+SYN167,2026-11-19,Business and Management,4,english,domestic,true,true,project_operations,internship,budapest,true,true,false,false
+SYN168,2026-11-19,Applied Economics,2,hungarian,domestic,true,true,customer_support,entry_level_job,budapest,true,false,true,false
+SYN169,2026-11-20,Applied Economics,1,hungarian,domestic,false,true,finance,internship,other_cities_hungary,false,false,false,false
+SYN170,2026-11-20,Data Science in Business,2,english,international,true,false,finance,entry_level_job,budapest,false,false,false,false
+SYN171,2026-11-20,Communication and Media Science,1,english,international,true,false,undecided,internship,budapest,false,true,false,false
+SYN172,2026-11-20,Communication and Media Science,3,hungarian,domestic,false,true,hr,entry_level_job,budapest,true,false,true,false
+SYN173,2026-11-20,Business Informatics,4,hungarian,domestic,true,true,events,internship,budapest,true,false,false,true
+SYN174,2026-11-20,Data Science in Business,1,english,international,true,false,it_data,entry_level_job,budapest,true,true,false,false
+SYN175,2026-11-20,Business and Management,3,hungarian,domestic,true,true,logistics,internship,budapest,false,false,false,false
+SYN176,2026-11-20,International Relations,1,english,domestic,true,true,undecided,internship,budapest,true,false,false,false
+SYN177,2026-11-20,Applied Economics,2,hungarian,domestic,true,true,marketing_sales,internship,budapest,true,false,true,false
+SYN178,2026-11-21,Business Informatics,2,hungarian,domestic,true,true,hr,entry_level_job,budapest,true,false,false,false
+SYN179,2026-11-21,Applied Economics,1,english,international,true,false,it_data,internship,budapest,false,false,false,false
+SYN180,2026-11-21,Business and Management,1,english,international,true,false,undecided,internship,budapest,false,false,false,false
+SYN181,2026-11-22,Applied Economics,3,hungarian,domestic,true,true,legal_compliance,entry_level_job,budapest,false,false,false,false
+SYN182,2026-11-22,Business and Management,4,english,international,true,false,project_operations,entry_level_job,other_cities_hungary,true,true,true,false
+SYN183,2026-11-23,Data Science in Business,3,english,international,true,false,business_development,entry_level_job,budapest,false,true,false,true
+SYN184,2026-11-23,Data Science in Business,2,english,international,true,false,marketing_sales,internship,budapest,false,false,false,false
+SYN185,2026-11-23,Data Science in Business,2,english,domestic,true,true,engineering,internship,other_cities_hungary,true,false,true,false
+SYN186,2026-11-23,Data Science in Business,3,english,international,true,false,administration,entry_level_job,budapest,false,false,true,false
+SYN187,2026-11-23,International Business,1,english,domestic,true,true,finance,internship,budapest,true,false,false,false
+SYN188,2026-11-23,International Relations,1,english,international,true,false,finance,entry_level_job,budapest,true,false,false,true
+SYN189,2026-11-23,Business and Management,1,english,domestic,true,true,hr,internship,budapest,false,false,false,false
+SYN190,2026-11-23,Communication and Media Science,3,english,domestic,true,true,marketing_sales,internship,budapest,true,false,false,true
+SYN191,2026-11-23,Business and Management,3,english,domestic,true,true,undecided,entry_level_job,budapest,false,true,true,false
+SYN192,2026-11-23,Business and Management,3,english,domestic,true,true,business_development,internship,budapest,true,true,false,false
+SYN193,2026-11-23,Business and Management,2,hungarian,domestic,true,true,it_data,internship,other_cities_hungary,true,false,false,false
+SYN194,2026-11-23,Applied Economics,1,hungarian,domestic,true,true,it_data,internship,budapest,false,false,false,false
+SYN195,2026-11-23,Business Informatics,3,hungarian,domestic,true,true,hr,internship,budapest,true,true,false,true
+SYN196,2026-11-23,Communication and Media Science,3,english,domestic,true,true,customer_support,entry_level_job,other_cities_hungary,false,false,false,false
+SYN197,2026-11-23,Business Informatics,3,hungarian,domestic,true,true,it_data,internship,budapest,false,false,false,false
+SYN198,2026-11-23,Applied Economics,1,english,domestic,true,true,hr,entry_level_job,budapest,true,false,true,false
+SYN199,2026-11-24,"Philosophy, Politics, Economy",1,english,international,true,false,finance,internship,other_cities_hungary,false,true,true,false
+SYN200,2026-11-24,Communication and Media Science,2,english,international,true,false,it_data,internship,budapest,false,false,false,true
+SYN201,2026-11-24,Business and Management,2,hungarian,domestic,true,true,hr,internship,budapest,true,false,false,true
+SYN202,2026-11-24,Business and Management,2,hungarian,domestic,true,true,hr,internship,budapest,false,false,true,false
+SYN203,2026-11-24,Applied Economics,3,english,domestic,true,true,customer_support,entry_level_job,budapest,true,true,true,false
+SYN204,2026-11-24,Applied Economics,1,english,domestic,true,true,marketing_sales,entry_level_job,other_cities_hungary,true,false,false,false
+SYN205,2026-11-24,Business and Management,1,english,international,true,false,hr,internship,budapest,false,false,false,false
+SYN206,2026-11-24,Business Informatics,1,hungarian,domestic,true,true,hr,internship,budapest,false,false,false,true
+SYN207,2026-11-25,Applied Economics,1,english,international,true,false,logistics,internship,budapest,false,false,true,false
+SYN208,2026-11-25,Data Science in Business,2,english,domestic,true,true,project_operations,entry_level_job,budapest,true,true,true,false
+SYN209,2026-11-25,Data Science in Business,2,english,international,true,false,it_data,internship,budapest,true,false,false,false
+SYN210,2026-11-25,International Business,1,english,domestic,true,true,project_operations,entry_level_job,budapest,true,false,true,true
+SYN211,2026-11-25,International Business,1,english,international,true,false,business_development,internship,budapest,false,true,true,true
+SYN212,2026-11-25,"Philosophy, Politics, Economy",2,english,international,true,false,undecided,internship,budapest,true,false,true,false
+SYN213,2026-11-25,Applied Economics,2,hungarian,domestic,true,true,hr,internship,budapest,false,false,true,true
+SYN214,2026-11-25,Data Science in Business,3,english,domestic,true,true,business_development,entry_level_job,budapest,true,true,true,false
+SYN215,2026-11-25,Business and Management,2,english,international,true,false,undecided,internship,budapest,false,true,false,true
+SYN216,2026-11-25,Business and Management,3,hungarian,domestic,true,true,marketing_sales,internship,budapest,false,false,false,true
+SYN217,2026-11-25,Applied Economics,1,english,domestic,true,true,finance,internship,budapest,true,false,false,false
+SYN218,2026-11-26,Data Science in Business,4,english,domestic,true,true,it_data,internship,budapest,false,false,false,false
+SYN219,2026-11-26,Business Informatics,4,hungarian,domestic,true,true,logistics,entry_level_job,other_cities_hungary,true,false,false,false
+SYN220,2026-11-26,Business Informatics,1,hungarian,domestic,true,true,it_data,entry_level_job,budapest,false,false,false,false
+SYN221,2026-11-26,Communication and Media Science,3,english,international,true,false,events,entry_level_job,budapest,true,false,false,true
+SYN222,2026-11-26,Business Informatics,2,english,international,true,false,hr,internship,budapest,false,false,true,false
+SYN223,2026-11-26,International Business,4,english,international,true,false,finance,entry_level_job,other_cities_hungary,false,true,false,false
+SYN224,2026-11-26,"Philosophy, Politics, Economy",2,english,international,true,false,project_operations,internship,other_cities_hungary,true,false,true,true
+SYN225,2026-11-26,Business Informatics,1,english,domestic,true,true,customer_support,internship,budapest,true,false,false,false
+SYN226,2026-11-26,International Relations,1,english,domestic,true,true,undecided,entry_level_job,budapest,false,false,false,false
+SYN227,2026-11-26,Business and Management,1,hungarian,domestic,true,true,finance,entry_level_job,budapest,true,false,false,false
+SYN228,2026-11-26,Communication and Media Science,3,hungarian,domestic,true,true,business_development,internship,other_cities_hungary,true,true,false,true
+SYN229,2026-11-26,Business and Management,1,english,domestic,true,true,legal_compliance,entry_level_job,budapest,true,true,true,false
+SYN230,2026-11-26,Business and Management,2,hungarian,domestic,true,true,it_data,entry_level_job,budapest,true,true,false,false
+SYN231,2026-11-26,Applied Economics,3,hungarian,domestic,true,true,engineering,internship,budapest,true,true,false,false
+SYN232,2026-11-27,Business Informatics,2,hungarian,domestic,true,true,business_development,internship,other_cities_hungary,false,false,false,false
+SYN233,2026-11-27,Data Science in Business,2,english,international,true,true,undecided,entry_level_job,budapest,false,true,false,false
+SYN234,2026-11-27,Communication and Media Science,2,english,domestic,true,true,marketing_sales,internship,budapest,true,false,false,false
+SYN235,2026-11-27,Business and Management,2,hungarian,domestic,true,true,logistics,internship,budapest,false,false,false,true
+SYN236,2026-11-27,Business Informatics,4,english,international,true,false,project_operations,entry_level_job,budapest,true,false,false,false
+SYN237,2026-11-27,"Philosophy, Politics, Economy",2,english,international,true,false,customer_support,entry_level_job,budapest,false,true,false,false
+SYN238,2026-11-27,Data Science in Business,1,english,domestic,true,true,hr,internship,budapest,true,true,false,true
+SYN239,2026-11-28,Communication and Media Science,3,english,domestic,true,true,marketing_sales,internship,budapest,true,false,false,true
+SYN240,2026-11-29,International Relations,3,english,domestic,true,true,logistics,entry_level_job,other_cities_hungary,true,false,true,true
+SYN241,2026-11-29,"Philosophy, Politics, Economy",1,english,international,true,false,finance,internship,budapest,false,false,false,true
+SYN242,2026-11-30,International Relations,3,english,domestic,true,true,marketing_sales,internship,budapest,true,true,false,false
+SYN243,2026-11-30,Business and Management,3,english,international,true,false,undecided,internship,budapest,false,true,false,false
+SYN244,2026-11-30,Applied Economics,2,hungarian,domestic,true,true,hr,entry_level_job,budapest,true,false,false,false
+SYN245,2026-11-30,Data Science in Business,3,english,international,true,false,it_data,internship,budapest,true,false,false,false
+SYN246,2026-11-30,"Philosophy, Politics, Economy",1,english,international,true,false,it_data,internship,budapest,false,false,false,true
+SYN247,2026-11-30,Business and Management,3,hungarian,domestic,false,true,it_data,entry_level_job,budapest,true,false,false,true
+SYN248,2026-11-30,Data Science in Business,1,english,domestic,true,true,hr,internship,budapest,false,false,false,true
+SYN249,2026-11-30,Communication and Media Science,2,english,international,true,false,marketing_sales,internship,budapest,false,false,false,false
+SYN250,2026-11-30,International Business,4,english,international,true,false,business_development,entry_level_job,budapest,true,true,true,false
