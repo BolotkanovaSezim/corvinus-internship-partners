@@ -77,3 +77,60 @@ The Power BI report does not refresh automatically from AWS.
 | Amazon Athena | Queries files in S3 and combines vacancy data with survey data using SQL. |
 | Amazon CloudWatch | Provides execution logs and metrics for investigating failed runs. |
 | Power BI Desktop | Presents the exported results through charts, tables and filters. |
+
+## Data sources
+
+| Source | Data collected | Main limitation |
+|---|---|---|
+| JobData | Internship advertisements in Hungary for SAP, Bosch, Citi and Morgan Stanley. | A selected company sample; only the returned response page is collected. |
+| Jooble | Two pages each for “intern” and “gyakornok” searches in Budapest. | Search results may overlap and descriptions are short snippets. |
+| Synthetic student survey | 250 responses covering 13 career directions and four event formats. | Generated demonstration data, not an actual Corvinus survey. |
+
+Advertisements are not equivalent to available job places.
+Different APIs may contain the same underlying vacancy.
+A recently collected advertisement is not necessarily still open.
+
+## Results
+
+The following results refer to the 6 December 2026 snapshot.
+
+### Pipeline
+
+- 8 API responses saved.
+- 238 input records processed.
+- 171 records retained after removing 67 duplicate source-prefixed IDs.
+- 0 records rejected by the cleaning validation.
+
+Deduplication uses the combination of source and API record ID.
+It does not remove matching advertisements across different APIs.
+
+### Student demand
+
+- Finance: 36 respondents.
+- Marketing & Sales: 34 respondents.
+- IT & Data: 30 respondents.
+- These three directions account for 40.0% of the synthetic sample.
+- Career fairs attract interest from 143 respondents (57.2%).
+
+### Employer exploration
+
+- 34 distinct employer names and 77 advertisements in the final employer output.
+- Finance: 36 interested respondents, 7 employer names and 9 advertisements.
+- Legal & Compliance: 8 interested respondents but no identified employer names
+  in this sample.
+
+These findings support choosing employer contacts for further research.
+They do not demonstrate increased partnerships, successful placements
+or international-student eligibility.
+
+## Dashboards
+
+- [View the dashboard PDF](powerbi/PBi_Project_Dashboards.pdf)
+- [Download the Power BI report](powerbi/Corvinus_Career_Partners.pbix)
+
+The Student Demand page summarises preferences and event interest.
+The Employer Opportunities page provides an employer shortlist and
+a career-direction filter.
+
+Filtering Finance was checked against the exported results:
+7 employer names, 9 advertisements and 36 interested respondents.
