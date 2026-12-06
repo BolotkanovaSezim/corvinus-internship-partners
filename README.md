@@ -1,8 +1,8 @@
 # Corvinus Career Partners
 
-**Finding employer relationships that can lead to internships and graduate jobs for Corvinus students.**
+**Exploring employer partnerships that could lead to internships and graduate jobs for Corvinus students.**
 
-I built an AWS pipeline that collects job advertisements, connects employer activity with student interests, and supports decisions about which corporate relationships the university should develop.
+I built an AWS pipeline that collects job advertisements, connects employer activity with student interests, and supports research into potential corporate partnerships.
 
 The prototype produces an employer research list, career-direction analysis and a language-screened shortlist for English-speaking students.
 
@@ -16,7 +16,7 @@ The prototype produces an employer research list, career-direction analysis and 
 4. [How testing changed the design](#4-how-testing-changed-the-design)
 5. [Pipeline KPIs and execution evidence](#5-pipeline-kpis-and-execution-evidence)
 6. [Dashboard findings](#6-dashboard-findings)
-7. [Partnership recommendation: Bosch](#7-partnership-recommendation-bosch)
+7. [Bosch: an example of partnership potential](#7-bosch-an-example-of-partnership-potential)
 8. [International Students](#8-international-students)
 9. [Business metrics and pilot evaluation](#9-business-metrics-and-pilot-evaluation)
 10. [Cost](#10-cost)
@@ -26,20 +26,20 @@ The prototype produces an employer research list, career-direction analysis and 
 
 ## 1. Business problem and value
 
-A university career centre needs to decide which employers to approach and how those relationships can create opportunities for students. Vacancy advertisements show employer activity, while student preferences show where the university should focus its attention.
+A career centre needs to decide which employer relationships could lead to internships and graduate jobs for its students. Advertisements reveal employer activity; student preferences show where those opportunities overlap with demand.
 
-I brought these sources together to support employer selection and partnership planning. The intended outcome is a stronger route from university study to internships and employment. Career events are one way to develop those relationships.
+I built this prototype to bring both into one research workflow. Long-term recruitment relationships are the intended outcome; events are one way to develop them.
 
-| Stakeholder | Decision or benefit |
+| Stakeholder | Potential benefit |
 |---|---|
-| Career centre / employer relations team | Prioritise employer outreach using vacancy evidence and student interests. |
-| Students | Gain visibility of relevant employers and potential internship routes. |
-| Employers | Discuss recruitment needs with a university audience interested in their fields. |
-| University data or IT owner | Maintain a repeatable collection and analysis workflow. |
+| Career centre | Compare employers and prepare evidence-backed partnership proposals. |
+| Students | Discover relevant employers and potential internship routes. |
+| Employers | Connect recruitment needs with interested university students. |
+| University data/IT owner | Maintain collection, credentials and analytical rules. |
 
-The proposed workflow replaces repeated source-by-source research with a shared employer list, direction-level comparisons and traceable recommendations. It does not replace the career centre’s relationship management.
+**Goal:** by 10 December 2026, demonstrate daily collection and a report that supports employer research, meeting freshness, correctness and coverage criteria.
 
-**Project goal:** by 10 December 2026, demonstrate a daily collection pipeline and an employer research report for the career centre, meeting freshness, correctness and coverage criteria and supporting a worked partnership recommendation.
+The proposed change is from repeated source-by-source searching to a shared employer list and traceable analysis.
 
 ## 2. Pipeline architecture
 
@@ -76,55 +76,44 @@ Collection and cleaning are scheduled. SQL checks, exports and dashboard refresh
 | CloudWatch | Execution logs and metrics for investigating runs. |
 | Power BI Desktop | Interactive report and PDF; imported results avoid repeated AWS queries while viewing. |
 
-The project uses Python, boto3, SQL, Power BI and GitHub. The observed ingestion configuration used Python 3.13 and 128 MB memory in `us-east-1`.
+Resources: Python/boto3, SQL, Power BI and GitHub; observed ingestion used Python 3.13 and 128 MB in `us-east-1`.
 
 ## 3. Data sources and scope
 
-| Source | Data and access | Collection scope |
+| Source | Format and access | Scope |
 |---|---|---|
-| [JobData](https://jobdataapi.com/docs/) | Public API JSON with full descriptions. | Daily requests for internships in Hungary at SAP, Bosch, Citi and Morgan Stanley; one page per company. |
-| [Jooble](https://jooble.org/api/about) | API-key access; JSON search results with snippets. | Two pages each for `intern` and `gyakornok` in Budapest. |
-| [Synthetic survey](student_career_survey.csv) | Static CSV owned by this project. | 250 fictional responses dated November 2026, covering 13 directions, languages and four event formats. |
+| [JobData](https://jobdataapi.com/docs/) | Public API JSON with full descriptions. | Daily internship requests for Hungary: SAP, Bosch, Citi and Morgan Stanley; one page each. |
+| [Jooble](https://jooble.org/api/about) | API-key access; JSON snippets. | Daily collection: two pages each for `intern` and `gyakornok` in Budapest. |
+| [Synthetic survey](student_career_survey.csv) | Static project-owned CSV. | 250 fictional November 2026 responses: career interests, languages and event preferences. |
 
-Anonymous JobData requests return at most 20 records and do not support additional pages. Jooble searches can overlap. The resulting sample is deliberately limited rather than a complete labour-market dataset.
+Anonymous JobData responses are capped at 20 records without further pagination. Jooble searches overlap. The survey is demonstration data, not measured Corvinus preferences.
 
-The Jooble key is stored in a Lambda environment variable. The survey contains no real personal data. External advertisement content remains subject to the providers’ terms; this project uses the data for analysis and presents aggregated findings.
+The Jooble key stays in a Lambda environment variable. The survey contains no real personal data; external advertisement content remains subject to provider terms.
 
-Cleaning requires valid IDs, titles, texts and application URLs. Deduplication uses **source + API record ID**, so the same underlying vacancy can remain across different APIs.
+Cleaning validates IDs, titles, texts and URLs. Deduplication uses **source + API ID**, so cross-API copies of a vacancy can remain.
 
 ## 4. How testing changed the design
 
-I used exploratory SQL queries to inspect records before finalising the transformation rules.
-
 ### Unclassified titles exposed missing vocabulary
 
-On the 2 December sample, the first rules classified **79 of 130 candidate records**. The inspection export contained **51 unclassified records**, including:
+On the 2 December sample, the first rules classified **79 of 130 candidate records**. An inspection export returned **51 unclassified records**, including `Adminsztrációs gyakornok` and `Projekt előkészítő gyakornok`.
 
-| Title | Missing recognition |
-|---|---|
-| `Adminsztrációs gyakornok` | A spelling variant of an administration role. |
-| `Projekt előkészítő gyakornok` | Project-related wording. |
+I expanded the English/Hungarian rules with spelling variants and terms including `szoftver`, `jogász`, `test automation` and `people & organization`. The revised rules classified **120/130 — 92.3% coverage**, leaving 10 unclassified.
 
-I expanded the English and Hungarian rules, including terms such as `szoftver`, `jogász`, `test automation` and `people & organization`.
-
-The revised rules classified **120 of 130 candidates — 92.3% coverage**, leaving 10 unclassified. This measures assignment coverage; accuracy would require comparison with manually labelled records.
+This tested assignment coverage. Accuracy would need comparison with manually labelled records.
 
 ### Advertisers were not always the hiring employers
 
-A second inspection of 120 classified candidate records revealed agency advertisements naming client companies.
+Inspecting 120 classified candidate records revealed agency advertisements naming client companies:
 
 | Advertiser | Evidence | Employer identified |
 |---|---|---|
 | prodiak | `IBM-nél` in a Business Analyst Intern advertisement. | IBM |
 | MADS Iskolaszövetkezet | `Customer Service Representative Intern (Italian) - Eaton` | Eaton |
 
-I added explicit client-name patterns for known agencies and retained `identification_basis` in the output. Otherwise, agency names would have entered the employer shortlist as hiring companies.
+I added explicit agency-client patterns and retained `identification_basis`. Otherwise, the agencies would have entered the list as hiring employers.
 
-### Final rules
-
-Career levels and directions are classified separately. Scope rules retain uncertain records for review, and the first matching direction rule assigns one primary category. The demand overview uses a LEFT JOIN so directions without employer matches remain visible.
-
-The rules are sample-based and need review when new titles or agency wording appear.
+Career level, scope and direction are classified separately; the first matching direction rule assigns one category. A LEFT JOIN preserves demand without employer matches. New wording requires rule review.
 
 ## 5. Pipeline KPIs and execution evidence
 
@@ -171,31 +160,27 @@ The successful Lambda runs predate the final Python simplification, which also n
 
 ## 6. Dashboard findings
 
-The screenshots are saved report exports. The partnership recommendations use the separate analytical query results in the following sections.
+These are saved report exports. The following sections use separate SQL results for deeper employer and language analysis.
 
 ### Student interests
 
 <img width="1800" height="1032" alt="Student career interests and event preferences" src="https://github.com/user-attachments/assets/c6a848c0-50f6-4e13-9443-9def7dba429a" />
 
-Finance, Marketing & Sales, and IT & Data account for **40.0% of the synthetic sample**. Career fairs are the most selected format at **57.2%**. Respondents can choose several event formats or none.
-
-I use career interests to prioritise employer research. Event preferences help choose how to introduce those employers to students.
+Finance, Marketing & Sales, and IT & Data account for **40.0%** of the synthetic sample. Career fairs lead event selections at **57.2%**; respondents could choose several formats or none.
 
 ### Employer coverage
 
 <img width="1800" height="1032" alt="Employer shortlist and student demand by career direction" src="https://github.com/user-attachments/assets/cfd4a7d1-3d6f-4aee-b41a-fa2f3e11bc8b" />
 
-The employer output contains **34 names and 77 advertisements**, with identification basis retained.
+The output contains **34 employer names and 77 advertisements**. The checked Finance filter shows **36 respondents, 7 names and 9 advertisements**.
 
-Finance combines **36 respondents, 7 employer names and 9 advertisements**; I checked these figures using the Finance filter and exported results.
+Legal & Compliance has **8 respondents and no identified employers**: a gap for broader collection, rather than proof of absent opportunities.
 
-Legal & Compliance has **8 respondents and no identified employers**. I recommend expanding collection for that direction before preparing an outreach list.
+Employer counts overlap across directions; student counts repeat across employers. Adding displayed rows would overstate totals.
 
-Employer counts overlap across directions, and student counts repeat across employers. Adding dashboard rows would therefore overstate the totals.
+## 7. Bosch: an example of partnership potential
 
-## 7. Partnership recommendation: Bosch
-
-**I recommend that Corvinus develop its Bosch relationship into a more visible, programme-relevant route to internships and graduate employment.**
+**Bosch illustrates how the project could reveal potential for a broader recruitment relationship.**
 
 ### Why Bosch?
 
@@ -218,7 +203,7 @@ The employer-ranking query returned:
 
 Bosch leads this sample in advertisement volume and direction breadth. Its roles cover Administration, Engineering, HR, IT & Data, Logistics, and Project & Operations, connecting the company with several student groups.
 
-SAP is also a priority: its directions overlap with more respondents. I use both activity and direction overlap rather than treating advertisement volume as the only selection criterion.
+SAP provides a different example: its directions overlap with more respondents. Both student interests and advertisement activity matter in assessing potential partners.
 
 The counts represent career interests, not employer preferences. Dedicated JobData requests for these companies also shape the ranking.
 
@@ -260,15 +245,15 @@ Corvinus lists **Robert Bosch Kft. among its dual-education partners**.
 
 [Source: Corvinus — corporate partners in dual education](https://www.uni-corvinus.hu/fooldal/kepzes/dualis-kepzes/vallalati-partnerek/)
 
-I recommend using this connection to discuss recurring internship recruitment and broader engagement with programmes relevant to Bosch’s roles.
+This existing connection could support broader recruitment cooperation across programmes relevant to Bosch’s roles, subject to the university’s current arrangements and the employer’s interest.
 
 As a Data Science in Business student, I have not personally encountered a Bosch workshop aimed at my programme or noticed the company at the career events I attended. Yet at least four of my friends currently work there. That experience prompted me to examine how the university could make these employment connections more accessible.
 
 ### Recruitment first; events as supporting activities
 
-The first discussion should establish which roles Bosch recruits for, relevant student profiles, application periods, language requirements and whether a recurring university recruitment route is possible.
+A longer-term relationship could connect relevant student profiles with application periods, recruitment requirements and recurring internship opportunities. The [language analysis below](#8-international-students) adds another perspective on Bosch’s potential relevance.
 
-The event analysis then suggests ways to introduce students to those opportunities:
+Events could support that recruitment relationship. The survey demonstrates how formats could be chosen:
 
 | Activity | Evidence | Role in developing the relationship |
 |---|---|---|
@@ -276,7 +261,7 @@ The event analysis then suggests ways to introduce students to those opportuniti
 | Bosch logistics company visit | 4 advertisements; **6 of 12 selected visits**, the leading format in this group. | Help students understand the work before applying. |
 | SAP Marketing & Sales career-fair session | 1 advertisement; **22 of 34 selected career fairs**. | Establish an initial recruitment conversation. |
 
-Career fairs were even more popular than workshops among Project & Operations respondents: **17 of 19**. A focused workshop would complement broader recruitment engagement.
+Career fairs were even more popular than workshops among Project & Operations respondents: **17 of 19**. A focused workshop could complement broader recruitment engagement.
 
 <details>
 <summary>SQL: directions and event preferences</summary>
@@ -301,7 +286,7 @@ ORDER BY employer, interested_students DESC, advertisements DESC;
 
 </details>
 
-These proposals use synthetic preferences. Real student demand and employer participation must be confirmed before organising activities.
+These examples use synthetic preferences. Real student demand and employer participation would need confirmation before organising activities.
 
 ## 8. International Students
 
@@ -317,9 +302,9 @@ Among the 70 respondents without Hungarian, **15 chose Finance and 9 chose IT & 
 
 ### Inspect requirements before counting opportunities
 
-My first search returned 52 advertisements mentioning English or Hungarian. Inspection showed that words such as `magyarországi` and phrases such as `Hungarian university` could describe a location or student status rather than a language requirement.
+My first search returned 52 records. Inspection exposed false matches: `magyarországi` and `Hungarian university` can describe location or student status rather than language requirements.
 
-I therefore narrowed the review to advertisements mentioning English and checked the saved descriptions. Of 38 records, 35 contained full descriptions and three contained only snippets.
+I reviewed 38 records mentioning English, retained 35 full descriptions and excluded three snippets with incomplete evidence.
 
 The final SQL screening produced:
 
@@ -331,10 +316,9 @@ The final SQL screening produced:
 | Citi | 1 | **1** | 0 |
 | **Total** | **35** | **31** | **4** |
 
-<img width="744" height="146" alt="image(20261206-223251)" src="https://github.com/user-attachments/assets/b6938ba0-324d-4219-b63e-4b59f669df4c" />
+<img width="744" height="146" alt="English-language advertisement screening result" src="https://github.com/user-attachments/assets/b6938ba0-324d-4219-b63e-4b59f669df4c" />
 
-
-**I recommend using these four employers as the initial contact list for discussions about internship access for English-speaking students.**
+**The results show that English appears in advertised opportunities across several employers. This gives the project a second use: helping a university discover and assess potential partners for students who do not know Hungarian.**
 
 The 31 advertisements form a shortlist for verification: English is mentioned and no explicit Hungarian requirement was found in the saved full text. This does not confirm English-only employment or work-authorisation eligibility.
 
@@ -383,13 +367,19 @@ The patterns were reviewed against the 6 December export. New wording requires f
 
 </details>
 
-### Two recruitment cases
+### What the examples reveal
 
-**Bosch / Data Engineering.** Two advertisements describe Python data pipelines, SQL, Data Science and MLOps, with communication in an international team in English. German appears among preferred skills. I recommend discussing these roles with Bosch as a concrete connection to Data Science in Business.
+**Bosch / Data Engineering.** Two advertisements describe Python data pipelines, SQL, Data Science and MLOps, with communication in an international team in English. German appears among preferred skills. This gives a concrete link to Data Science in Business and strengthens the earlier Bosch case beyond the number of advertisements alone.
 
-**Morgan Stanley / Finance.** Three finance advertisements specify English without a Hungarian-language requirement found in the saved descriptions. Combined with the synthetic Finance interest above, this supports prioritising a discussion about financial internships accessible to English-speaking students.
+**Morgan Stanley / Finance.** Three finance advertisements specify English without a Hungarian-language requirement found in the saved descriptions. Together with the synthetic Finance interest above, this illustrates how the same analysis could identify another employer worth examining for English-speaking students.
 
-The review also prevents unsuitable recommendations: three SAP advertisements and one Bosch advertisement explicitly require Hungarian alongside English.
+The review also found Hungarian requirements in three SAP advertisements and one Bosch advertisement. This is why the analysis needs to assess individual roles rather than label an entire company “English-speaking.”
+
+### Potential use in career-fair planning
+
+With verified employer information, Corvinus could use this approach to work towards a more balanced range of opportunities at career fairs. One possible ambition would be for **at least 50% of exhibitors to offer a confirmed opportunity accessible without Hungarian**.
+
+This is a possible planning goal, not a measured result or a target derived from this sample. Employers can serve both language groups; progress would need an exhibitor list and verified role requirements.
 
 ## 9. Business metrics and pilot evaluation
 
@@ -398,7 +388,7 @@ I calculated the following decision metrics from the supplied Athena exports and
 | Metric | Calculation | Result and use |
 |---|---|---|
 | Demand coverage by career direction | Respondents with a specified direction represented in the employer output ÷ respondents with a specified direction. | **219/227 — 96.5%**. The remaining eight chose Legal & Compliance, identifying a collection gap. |
-| Employer concentration | Bosch advertisements ÷ all advertisements in the employer output. | **18/77 — 23.4%**. Supports prioritising Bosch while monitoring dependence on selected sources. |
+| Employer concentration | Bosch advertisements ÷ all advertisements in the employer output. | **18/77 — 23.4%**. Highlights Bosch as a potential case while showing concentration in selected sources. |
 | Language-screening yield | Full descriptions mentioning English without a detected Hungarian requirement ÷ all reviewed full descriptions mentioning English. | **31/35 — 88.6%**. Measures the shortlist produced by this screen, not market-wide accessibility. |
 
 The demand metric excludes 23 undecided respondents. Representation means at least one identified employer in the direction; it does not establish a suitable vacancy for every respondent.
@@ -480,4 +470,4 @@ This would reveal where students already gain experience, including employers mi
 
 I would collect responses without names, publish aggregates and suppress small groups that could identify individuals. Findings would describe participating students rather than all Corvinus students.
 
-The prototype now supports a complete employer-research process: collect opportunities, identify relevant companies, connect them with student interests and prepare a recruitment-focused recommendation. The next business test is whether those recommendations become employer discussions, internship access and, eventually, confirmed student placements.
+The prototype now supports a complete employer-research process: collect opportunities, identify relevant companies, connect them with student interests and examine potential recruitment relationships. The next business test is whether those findings lead to employer discussions, internship access and, eventually, confirmed student placements.
