@@ -360,7 +360,7 @@ My second query broke down Bosch and SAP by career direction and added the event
 | Bosch · Logistics | 4 | 12 | **6 selected a company visit, the most selected format in this group.** |
 | SAP · Marketing & Sales | 1 | 34 | **22 selected a career fair; 13 selected a guest lecture.** |
 
-<!-- Add the employer-direction and event-preference SQL screenshot here. -->
+<img width="748" height="329" alt="image(20261206-213926)" src="https://github.com/user-attachments/assets/e6cf873e-e4e2-4dbf-bf17-c56f687322f6" />
 
 These examples lead to different conversations. Bosch’s Logistics results suggest exploring a company visit. SAP’s Marketing & Sales results suggest a career-fair conversation or guest lecture, while the single advertisement gives little evidence of the scale of hiring.
 
