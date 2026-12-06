@@ -128,6 +128,61 @@ or international-student eligibility.
 - [View the dashboard PDF](powerbi/PBi_Project_Dashboards.pdf)
 - [Download the Power BI report](powerbi/Corvinus_Career_Partners.pbix)
 
+## Transformation rules and development
+
+Vacancies are processed using fixed SQL rules:
+
+1. Identify career level from the title:
+   internship, student, entry-level or review.
+2. Apply the prototype's scope rules:
+   candidate, review or outside scope.
+3. Assign a career direction using English and Hungarian title keywords.
+4. Identify employers from source-reported names or explicit phrases
+   in advertisements published by known recruitment agencies.
+5. Join employer results with student demand by career direction.
+
+Rules use the first matching condition. A mixed role therefore receives
+one primary direction. A candidate label does not confirm suitability
+or eligibility.
+
+### Exploratory analysis
+
+During development, separate Athena queries were used to inspect
+records and refine the rules. These queries are not required for
+routine dashboard exports.
+
+On the 2 December development snapshot:
+
+- Initial direction rules left 51 of 130 candidate records unclassified.
+- These records were exported and inspected.
+- Additional terms included “szoftver”, “jogász”,
+  “test automation” and “people & organization”.
+- Revised rules assigned a direction to 120 of 130 candidates (92.3%).
+
+This percentage measures classification coverage, not accuracy.
+Historical results differ from the final snapshot because both
+the collected advertisements and the rules changed.
+
+### AI assistance
+
+AI assisted with identifying English and Hungarian keywords,
+finding explicit employer-name phrases, and developing code
+and documentation.
+
+The running pipeline does not call an AI model.
+It applies the Python validation steps and fixed SQL rules.
+
+The synthetic survey was generated with AI for demonstration.
+It does not represent measured student preferences.
+
+### Future maintenance
+
+Keyword and employer-extraction rules may need updating when
+new titles, agencies or wording appear.
+
+Unknown career levels and directions remain labelled for review
+rather than being treated as confirmed matches.
+
 The Student Demand page summarises preferences and event interest.
 The Employer Opportunities page provides an employer shortlist and
 a career-direction filter.
