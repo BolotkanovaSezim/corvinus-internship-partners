@@ -23,40 +23,46 @@ lambda_client = boto3.client("lambda")
 def save_response(request, source, folder, run_id):
     fetched_at = datetime.now(timezone.utc)
 
-    with urlopen(request, timeout=45) as response:
-        raw_body = response.read()
+    try:
+        with urlopen(request, timeout=45) as response:
+            raw_body = response.read()
 
-    data = json.loads(raw_body)
+        data = json.loads(raw_body)
 
-    if not isinstance(data, dict):
-        raise ValueError("Expected a JSON object")
+        if not isinstance(data, dict):
+            raise ValueError("Expected a JSON object")
 
-    if source == "jobdata":
-        records = data.get("results")
-        total = data.get("count")
-    else:
-        records = data.get("jobs")
-        total = data.get("totalCount")
+        if source == "jobdata":
+            records = data.get("results")
+            total = data.get("count")
+        else:
+            records = data.get("jobs")
+            total = data.get("totalCount")
 
-    if not isinstance(records, list):
-        raise ValueError("Missing records list")
+        if not isinstance(records, list):
+            raise ValueError("Missing records list")
 
-    if type(total) is not int or total < len(records):
-        raise ValueError("Invalid record count")
+        if type(total) is not int or total < len(records):
+            raise ValueError("Invalid record count")
 
-    date = fetched_at.strftime("%Y-%m-%d")
-    key = f"raw/{source}/{folder}/fetch_date={date}/{run_id}.json"
+        date = fetched_at.strftime("%Y-%m-%d")
+        key = f"raw/{source}/{folder}/fetch_date={date}/{run_id}.json"
 
-    s3.put_object(
-        Bucket=BUCKET,
-        Key=key,
-        Body=raw_body,
-        ContentType="application/json",
-        Metadata={
-            "fetched_at": fetched_at.isoformat(),
-            "source": source,
-        },
-    )
+        s3.put_object(
+            Bucket=BUCKET,
+            Key=key,
+            Body=raw_body,
+            ContentType="application/json",
+            Metadata={
+                "fetched_at": fetched_at.isoformat(),
+                "source": source,
+            },
+        )
+
+    except Exception as error:
+        # Do not log request URLs: they may contain the API key.
+        print("Request failed:", source, folder, type(error).__name__)
+        raise RuntimeError(f"Request failed: {source}/{folder}") from None
 
     result = {
         "source": source,
@@ -99,16 +105,9 @@ def lambda_handler(event, context):
         url = "https://jobdataapi.com/api/jobs/?" + parameters
         request = Request(url)
 
-        try:
-            result = save_response(
-                request, "jobdata", company_folder, run_id
-            )
-            results.append(result)
-
-        except Exception as error:
-            # Do not log request URLs or API keys.
-            print("JobData failed:", company_name, type(error).__name__)
-            raise RuntimeError("JobData request failed") from None
+        results.append(
+            save_response(request, "jobdata", company_folder, run_id)
+        )
 
     # 2. Fetch broader search results from Jooble.
     for keyword in ["intern", "gyakornok"]:
@@ -129,40 +128,31 @@ def lambda_handler(event, context):
                 method="POST",
             )
 
-            try:
-                result = save_response(
-                    request,
-                    "jooble",
-                    f"{keyword}/page_{page}",
-                    run_id,
-                )
-                results.append(result)
-
-            except Exception as error:
-                print("Jooble failed:", keyword, page, type(error).__name__)
-                raise RuntimeError("Jooble request failed") from None
+            result = save_response(
+                request, "jooble", f"{keyword}/page_{page}", run_id
+            )
+            results.append(result)
 
             if result["received_records"] == 0:
                 break
 
-    # 3. Run the existing JobData cleaning function.
+    # 3. Run cleaning for both sources.
     response = lambda_client.invoke(
         FunctionName="career-partners-clean",
         InvocationType="RequestResponse",
-        Payload=json.dumps({}).encode("utf-8"),
+        Payload=b"{}",
     )
 
     cleaning_result = json.loads(response["Payload"].read())
 
     if response.get("FunctionError"):
-        raise RuntimeError("JobData cleaning failed")
+        raise RuntimeError("Cleaning failed")
 
     summary = {
         "status": "complete",
         "saved_responses": len(results),
         "results": results,
-        "jobdata_cleaning_result": cleaning_result,
-        "jooble_cleaning_status": "not_connected_yet",
+        "cleaning_result": cleaning_result,
     }
 
     print(json.dumps(summary))
