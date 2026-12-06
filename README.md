@@ -1,293 +1,303 @@
 # Corvinus Career Partners
 
-An AWS data pipeline that combines job advertisements with synthetic
-student survey data to support employer partnership planning.
+**From job advertisements and student interests to a focused employer outreach list.**
 
-## Business problem
+An AWS data pipeline that helps a university career centre explore potential employers, compare employer activity with student interests, and plan relevant career events.
 
-As an international student attending career fairs in Hungary,
-I encountered employers whose opportunities were limited to
-Hungarian-speaking applicants. This motivated me to explore how
-a university career centre could plan more relevant employer contacts
-and career events.
+| Demonstration survey | Cleaned API snapshot | Employer research output |
+|:---:|:---:|:---:|
+| **250 synthetic responses** | **171 records** | **34 employer names · 77 advertisements** |
 
-The prototype helps the career centre explore potential employers
-by career direction and compare the findings with student interests.
-It does not verify whether a vacancy accepts international students.
+*Snapshot: 6 December 2026. Student preferences are synthetic. Employer names are research leads, not confirmed university partners.*
 
-## What the project delivers
+[View dashboard PDF](powerbi/PBi_Project_Dashboards.pdf) · [Download Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [Explore SQL analysis](athena_analysis.sql)
 
-- Daily scheduled collection from JobData and Jooble.
-- Cleaned vacancy data with validation, deduplication and history.
-- SQL rules for career levels, directions and employer identification.
-- Integration with a synthetic survey of 250 students.
-- Two Power BI report pages:
-  - Student career interests and event preferences.
-  - Potential employers, advertisements and demand by direction.
+## Contents
 
-Student preferences are synthetic. Employer names are potential
-research contacts, not confirmed university partners.
+1. [Business problem](#1-business-problem)
+2. [Dashboard insights](#2-dashboard-insights)
+3. [Pipeline architecture](#3-pipeline-architecture)
+4. [Data sources and transformations](#4-data-sources-and-transformations)
+5. [KPIs and validation](#5-kpis-and-validation)
+6. [Execution results](#6-execution-results)
+7. [Design choices and cost](#7-design-choices-and-cost)
+8. [Risks and limitations](#8-risks-and-limitations)
+9. [Project files and AI assistance](#9-project-files-and-ai-assistance)
+10. [What the project achieved](#10-what-the-project-achieved)
 
-## Architecture
+## 1. Business problem
+
+At career fairs in Hungary, I encountered employers whose opportunities were limited to Hungarian-speaking applicants. This raised a practical question:
+
+**How could a university discover more relevant employer contacts and plan career events around students’ interests?**
+
+Employer advertisements and student preferences provide two different perspectives. Advertisements show employer activity; a survey shows what students want. Bringing them together can help a career centre prioritise its research and outreach.
+
+| Proposed manual workflow | With this prototype |
+|---|---|
+| Search separate vacancy sources repeatedly. | Review a regularly collected, cleaned snapshot. |
+| Build employer lists separately from student preferences. | Compare employer activity and demand by career direction. |
+| Review event preferences separately. | Explore career interests and event formats in one report. |
+
+**Primary user:** the university career centre’s employer relations team.
+
+**Intended benefit:** a more structured starting point for employer research and event planning. Students are the intended beneficiaries; employers are potential outreach contacts.
+
+**Project goal:** by 10 December 2026, demonstrate daily vacancy collection and a dashboard that connects potential employers with student demand, supported by freshness, data quality and coverage checks.
+
+The prototype supports employer discovery. Language requirements and international-student eligibility still require direct verification.
+
+## 2. Dashboard insights
+
+The Power BI report follows two questions: **what interests students, and which employers could the career centre investigate?**
+
+### Student career interests
+
+<!-- Add the Student Career Interests dashboard image here. -->
+
+The first page summarises career directions and interest in four event formats.
+
+| Finding | Result |
+|---|---:|
+| Finance | 36 respondents |
+| Marketing & Sales | 34 respondents |
+| IT & Data | 30 respondents |
+| Top three directions combined | **100 of 250 respondents — 40.0%** |
+| Career fair interest | **143 of 250 respondents — 57.2%** |
+
+Guest lectures received 88 selections, practical workshops 86, and company visits 74. Students could select several events or none.
+
+**Decision supported:** identify directions and event formats to explore first. These results demonstrate the workflow using synthetic preferences; they are not findings from a real Corvinus survey.
+
+### Potential employer partners
+
+<!-- Add the Potential Employer Partners dashboard image here. -->
+
+The second page presents a filterable employer research list with career directions, advertisement counts and identification basis.
+
+| Example | Observation | Possible next action |
+|---|---|---|
+| Finance | 36 interested respondents, 7 employer names and 9 advertisements. | Review these employers and verify relevant opportunities. |
+| Legal & Compliance | 8 interested respondents, with no identified employers in this sample. | Broaden the search before concluding that opportunities are absent. |
+
+The Finance filter was checked against the exported results: **7 employer names, 9 advertisements and 36 interested respondents**.
+
+Employer counts overlap across directions. Student counts repeat across employers. These values should not be summed across employer rows.
+
+## 3. Pipeline architecture
 
 ```mermaid
 flowchart TD
-    E[EventBridge: daily schedule] --> I[Lambda: ingest]
-    A[JobData and Jooble APIs] --> I
-    I --> R[S3: raw API responses]
-    I --> C[Lambda: clean]
+    E["EventBridge daily rule"] --> I["Lambda: ingest"]
+    A["JobData + Jooble APIs"] --> I
+    I --> R["S3: raw responses"]
+    I --> C["Lambda: clean"]
     R --> C
-    C --> S[S3: cleaned data and history]
-    S --> Q[Athena: SQL analysis]
-    U[S3: synthetic student survey] --> Q
-    Q --> X[Manual CSV exports]
-    X --> P[Power BI dashboards]
+    C --> S["S3: current snapshot + history"]
+    C --> L["Cleaning report + CloudWatch logs"]
+    S --> Q["Athena: analytical views"]
+    U["S3: synthetic survey"] --> Q
+    Q --> X["Manual CSV exports"]
+    X --> P["Power BI report"]
 ```
 
-EventBridge starts ingestion daily at 10:00 UTC
-(11:00 in Budapest during winter). After saving the API responses,
-the ingestion function invokes the cleaning function.
+1. **Collect:** an EventBridge rule targets ingestion at **10:00 UTC daily**. The ingestion function saves eight API responses and invokes cleaning.
+2. **Clean:** validate required fields, remove HTML and duplicate source-prefixed IDs, and check that all eight input files belong to one ingestion run.
+3. **Store:** publish the current cleaned dataset, a historical snapshot and a cleaning report.
+4. **Analyse:** Athena classifies vacancies, resolves employer names and joins survey aggregates by career direction.
+5. **Present:** manually export three SQL results and refresh Power BI.
 
-Cleaning validates required fields, removes HTML and duplicate
-source-prefixed IDs, and saves both a current snapshot and history.
-Files from different ingestion runs are rejected before publishing
-the cleaned snapshot.
+**Automated:** API collection and cleaning.
 
-Athena reads the S3 files and applies the SQL rules.
-Dashboard data is exported to CSV and imported into Power BI manually.
-The Power BI report does not refresh automatically from AWS.
+**Manual:** Athena checks, CSV exports and dashboard refresh.
 
-## Main files
+## 4. Data sources and transformations
 
-| File | Purpose |
-|---|---|
-| `lambda_ingest.py` | Collect API responses, save raw data and invoke cleaning. |
-| `lambda_clean.py` | Validate, clean and deduplicate records; save snapshots and reports. |
-| `athena_analysis.sql` | Define source tables, classification rules, survey joins, exports and checks. |
-| `powerbi/Corvinus_Career_Partners.pbix` | Interactive Power BI report. |
-| `powerbi/PBi_Project_Dashboards.pdf` | Exported report for viewing without Power BI. |
-
-## Why these services?
-
-| Service | Reason for using it |
-|---|---|
-| Amazon S3 | Stores raw responses, cleaned snapshots, history and reports without a database server. |
-| AWS Lambda | Runs the Python ingestion and cleaning functions without maintaining a server. |
-| Amazon EventBridge | Starts ingestion on a daily schedule. |
-| Amazon Athena | Queries files in S3 and combines vacancy data with survey data using SQL. |
-| Amazon CloudWatch | Provides execution logs and metrics for investigating failed runs. |
-| Power BI Desktop | Presents the exported results through charts, tables and filters. |
-
-## Data sources
-
-| Source | Data collected | Main limitation |
+| Source | Scope and access | Main limitation |
 |---|---|---|
-| JobData | Internship advertisements in Hungary for SAP, Bosch, Citi and Morgan Stanley. | A selected company sample; only the returned response page is collected. |
-| Jooble | Two pages each for “intern” and “gyakornok” searches in Budapest. | Search results may overlap and descriptions are short snippets. |
-| Synthetic student survey | 250 responses covering 13 career directions and four event formats. | Generated demonstration data, not an actual Corvinus survey. |
+| [JobData](https://jobdataapi.com/docs/) | Public API results for internships in Hungary at SAP, Bosch, Citi and Morgan Stanley; one response page per company. | Anonymous results are capped at 20 per request; this is a selected company sample. |
+| [Jooble](https://jooble.org/api/about) | API key; two pages each for `intern` and `gyakornok` searches in Budapest. | Searches overlap and descriptions are snippets. |
+| [Synthetic student survey](student_career_survey.csv) | Static CSV containing 250 fictional responses, November 2026 dates, 13 directions and four event formats. | Demonstration data, not measured student demand. |
 
-Advertisements are not equivalent to available job places.
-Different APIs may contain the same underlying vacancy.
-A recently collected advertisement is not necessarily still open.
+The Jooble API key is stored in a Lambda environment variable. The survey contains no real personal data.
 
-## Results
+### Transformation logic
 
-The following results refer to the 6 December 2026 snapshot.
+| Step | Method | Purpose |
+|---|---|---|
+| Career level | English and Hungarian title keywords. | Identify internship, student and entry-level roles; retain other records for review. |
+| Screening | Explicit inclusion and exclusion rules. | Separate candidate advertisements from review and outside-scope records. |
+| Career direction | First matching title-keyword rule. | Assign one primary direction for comparison with the survey. |
+| Employer resolution | Source-reported names or explicit client phrases in known agencies’ advertisements. | Identify potential employers while retaining the identification basis. |
+| Integration | Aggregate by direction and preserve demand through a LEFT JOIN in the direction overview. | Keep directions visible even when no employers are identified. |
 
-### Pipeline
+<details>
+<summary>How the classification rules developed</summary>
 
-- 8 API responses saved.
-- 238 input records processed.
-- 171 records retained after removing 67 duplicate source-prefixed IDs.
-- 0 records rejected by the cleaning validation.
+Exploratory Athena queries were used to inspect unmatched advertisements.
 
-Deduplication uses the combination of source and API record ID.
-It does not remove matching advertisements across different APIs.
+On the 2 December development sample:
 
-### Student demand
+- Initial rules classified 79 of 130 candidate records.
+- The remaining 51 records were inspected.
+- Additional terms included `szoftver`, `jogász`, `test automation` and `people & organization`.
+- Revised rules classified **120 of 130 candidates — 92.3% coverage**.
 
-- Finance: 36 respondents.
-- Marketing & Sales: 34 respondents.
-- IT & Data: 30 respondents.
-- These three directions account for 40.0% of the synthetic sample.
-- Career fairs attract interest from 143 respondents (57.2%).
+This measures classification coverage, not accuracy. It is a historical development result, separate from the final dashboard snapshot.
 
-### Employer exploration
+Keyword and employer-extraction rules may need updating when new titles, agencies or wording appear.
 
-- 34 distinct employer names and 77 advertisements in the final employer output.
-- Finance: 36 interested respondents, 7 employer names and 9 advertisements.
-- Legal & Compliance: 8 interested respondents but no identified employer names
-  in this sample.
+</details>
 
-These findings support choosing employer contacts for further research.
-They do not demonstrate increased partnerships, successful placements
-or international-student eligibility.
+Deduplication uses **source + API record ID**. Matching advertisements across different APIs can therefore remain in the dataset.
 
-## Dashboards
+## 5. KPIs and validation
 
-- [View the dashboard PDF](powerbi/PBi_Project_Dashboards.pdf)
-- [Download the Power BI report](powerbi/Corvinus_Career_Partners.pbix)
+Three prototype acceptance targets cover **freshness, correctness and coverage**. Each is measured through an Athena query.
 
-## Transformation rules and development
+| KPI | Target | Observed result |
+|---|---|---|
+| **Freshness:** age of the oldest collection timestamp per source. | **≤25 hours:** daily collection plus a one-hour delay allowance. | **0.38 hours; PASS** for both sources on 5 December. |
+| **Correctness:** ID uniqueness and required-field completeness. | **0 duplicate IDs; 0 missing required fields.** | **173 records, 173 distinct IDs and 0 incomplete records** on 5 December. |
+| **Coverage:** preservation of survey responses and directions. | **100% retained**, including directions without identified employers. | **250/250 responses and 13/13 directions** retained on 5 December. |
 
-Vacancies are processed using fixed SQL rules:
+<!-- Add the original KPI query screenshots here. -->
 
-1. Identify career level from the title:
-   internship, student, entry-level or review.
-2. Apply the prototype's scope rules:
-   candidate, review or outside scope.
-3. Assign a career direction using English and Hungarian title keywords.
-4. Identify employers from source-reported names or explicit phrases
-   in advertisements published by known recruitment agencies.
-5. Join employer results with student demand by career direction.
+### Why these targets?
 
-Rules use the first matching condition. A mixed role therefore receives
-one primary direction. A candidate label does not confirm suitability
-or eligibility.
+- **Freshness:** a daily collection cycle provides the 24-hour baseline; one additional hour allows for delays.
+- **Correctness:** the cleaning contract requires IDs, titles, texts and application URLs.
+- **Coverage:** aggregation should preserve every survey response and career direction; missing employer matches should not remove student demand.
 
-### Exploratory analysis
+AWS documents the concepts of [data freshness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-DataFreshness.html), [completeness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Completeness.html) and [uniqueness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Uniqueness.html). This project implements its checks in Athena.
 
-During development, separate Athena queries were used to inspect
-records and refine the rules. These queries are not required for
-routine dashboard exports.
+These are dated observations, not a long-term service guarantee. Freshness measures collection age, not whether an advertisement remains open.
 
-On the 2 December development snapshot:
+The 6 December cleaning report separately records **171 accepted records and 0 rejections**. The SQL checks need rerunning against that newer snapshot.
 
-- Initial direction rules left 51 of 130 candidate records unclassified.
-- These records were exported and inspected.
-- Additional terms included “szoftver”, “jogász”,
-  “test automation” and “people & organization”.
-- Revised rules assigned a direction to 120 of 130 candidates (92.3%).
+## 6. Execution results
 
-This percentage measures classification coverage, not accuracy.
-Historical results differ from the final snapshot because both
-the collected advertisements and the rules changed.
+| Execution | Input records | Duplicate IDs removed | Accepted records |
+|---|---:|---:|---:|
+| 5 December: manual run | 238 | 65 | 173 |
+| 6 December: run at the scheduled time | 238 | 67 | 171 |
 
-### AI assistance
+<!-- Add Lambda execution evidence and the CloudWatch log export here. -->
 
-AI assisted with identifying English and Hungarian keywords,
-finding explicit employer-name phrases, and developing code
-and documentation.
+The 6 December log records:
 
-The running pipeline does not call an AI model.
-It applies the Python validation steps and fixed SQL rules.
+- **8 API responses saved.**
+- **238 input records processed.**
+- **67 duplicate source-prefixed IDs removed.**
+- **171 records accepted; 0 rejected.**
+- **8,756.38 ms ingestion duration.**
 
-The synthetic survey was generated with AI for demonstration.
-It does not represent measured student preferences.
+Request IDs connect the raw files and historical output to the same ingestion run.
 
-### Future maintenance
+The execution time is consistent with the daily schedule, although the log alone does not identify the invocation trigger. Repeated processing has been demonstrated; a sustained reliability rate has not been measured.
 
-Keyword and employer-extraction rules may need updating when
-new titles, agencies or wording appear.
+The later code simplification and consolidated SQL still require a fresh AWS verification run.
 
-Unknown career levels and directions remain labelled for review
-rather than being treated as confirmed matches.
+## 7. Design choices and cost
 
-The Student Demand page summarises preferences and event interest.
-The Employer Opportunities page provides an employer shortlist and
-a career-direction filter.
+### Why this architecture?
 
-Filtering Finance was checked against the exported results:
-7 employer names, 9 advertisements and 36 interested respondents.
+| Choice | Reason |
+|---|---|
+| AWS Lambda | Short, scheduled Python jobs without maintaining an always-running server. |
+| Amazon S3 | Raw responses, current data, historical snapshots and reports in separate prefixes. |
+| Amazon EventBridge | Daily collection without manual initiation. |
+| Amazon Athena | SQL analysis directly over S3 files without a database server. |
+| AWS Glue Data Catalog | Table metadata for Athena; no Glue ETL job is used. |
+| Amazon CloudWatch | Execution logs and metrics for investigating runs. |
+| Power BI Desktop | Interactive filters and a shareable PDF; refresh remains manual. |
 
-## Goal and KPIs
+Daily batch collection fits employer research, where second-by-second updates are unnecessary.
 
-By 10 December 2026, the prototype should provide a university
-career centre with a daily refreshed vacancy dataset and a
-dashboard for exploring employer contacts alongside student demand.
+### Estimated AWS cost
 
-| Category | KPI | Target | Measurement |
-|---|---|---|---|
-| Freshness | Age of the oldest collected record per source in the current dataset. | At most 25 hours: a daily cycle plus a one-hour delay allowance. | Athena freshness query using `source_fetched_at`. |
-| Correctness | Duplicate record IDs and missing required fields in the cleaned dataset. | 0 duplicate source-prefixed IDs; 0 missing IDs, titles, texts or application URLs. | Athena record-count, distinct-ID and required-field checks. |
-| Coverage | Preservation of survey responses and career directions in the survey summary. | 100% of responses and directions retained, including directions with no identified employers. | Compare survey counts with the aggregated output; inspect the LEFT JOIN export. |
+**Saved preliminary estimate: $0.42/month · $5.04/year.**
 
-Targets are prototype design requirements, not external service SLAs.
-The SQL checks are run manually; they do not send automatic alerts.
+Region: **US East (N. Virginia)**. The annual figure assumes unchanged monthly usage.
 
-Observed evidence:
-
-- The 5 December quality check returned 173 records,
-  173 distinct IDs and 0 records missing required fields.
-- The survey comparison returned 250 responses and 13 directions
-  in both the source and summary.
-- The daily run on 6 December completed successfully;
-  its cleaning report recorded 171 accepted records and 0 rejections.
-
-These observations are individual checks, not a measured
-long-term reliability rate.
-
-## Expected business value
-
-- Reduce repeated manual collection of employer advertisements.
-- Help prioritise employer research by student career direction.
-- Support choosing career-event formats from survey preferences.
-
-Time savings, new partnerships and student placements have not
-been measured. They would require a real survey and a pilot
-with the career centre.
-
-## Risks and mitigations
-
-Probability and impact are qualitative assessments for this prototype.
-
-| Risk | Probability | Impact | Mitigation |
-|---|---|---|---|
-| API failures, rate limits or response changes interrupt ingestion. | Medium | High | Validate response structure, retain raw files and inspect CloudWatch logs before retrying. |
-| Keyword rules misclassify roles or miss unfamiliar wording. | High | Medium | Keep review/unclassified labels and periodically inspect unmatched titles. |
-| Employer extraction misses clients or matches multiple phrases. | Medium | High | Use explicit phrases, retain identification basis and review matches before outreach. |
-| Synthetic preferences and a limited API sample lead to misleading conclusions. | High | High | Label demonstration data clearly; validate findings with a real survey and broader sampling before operational use. |
-| A scheduled run fails while the previous cleaned snapshot remains available. | Medium | High | Check execution logs and dataset freshness; retain history for investigation. |
-| Power BI displays an outdated manual export. | Medium | Medium | Record the snapshot date and repeat the Athena exports and Power BI refresh when updating the report. |
-
-## Important limitations
-
-- Daily API ingestion and cleaning are automated.
-  Athena checks, CSV exports and Power BI updates are manual.
-- Testing in AWS Academy depends on the lab environment and its restrictions.
-  Unattended operation outside an active lab session has not been established.
-- The API sample is not a complete picture of Hungary's internship market.
-- JobData and Jooble provide different amounts of descriptive text.
-- Source-prefixed IDs do not identify duplicate real-world vacancies
-  across different APIs.
-- Employer counts overlap across career directions and should not be
-  added to obtain the total number of employers.
-- Student counts repeat across employers in the combined output.
-- Language requirements, work authorisation and eligibility for
-  international students are not verified.
-## Project files and dashboard updates
-
-The repository contains two Lambda scripts, the consolidated Athena
-SQL file, and the Power BI report with its PDF export.
-
-The synthetic survey CSV is an input to the analysis.
-API credentials are stored in Lambda environment variables.
-
-API ingestion and cleaning run daily. Updating the dashboard requires
-exporting the three Athena results to CSV and refreshing Power BI.
-## Estimated AWS cost
-
-AWS Pricing Calculator estimate for US East (N. Virginia).
-
-| Service | Estimated monthly cost |
+| Component | Estimated monthly cost |
 |---|---:|
-| AWS Lambda — ingestion and cleaning | < $0.01 |
 | Amazon Athena | $0.31 |
 | Amazon S3 Standard | $0.01 |
 | Outbound data transfer allowance | $0.09 |
+| AWS Lambda | < $0.01 |
 | Amazon CloudWatch | < $0.01 |
-| Amazon EventBridge scheduled rule | $0.00 |
+| Amazon EventBridge | $0.00 |
 | AWS Glue Data Catalog | < $0.01 |
-| **Total** | **$0.42/month ≈ $5.04/year** |
-
-Service amounts are rounded. The annual estimate is the monthly
-total multiplied by 12.
+| **Total, including rounding** | **$0.42** |
 
 [View the saved AWS Pricing Calculator estimate](https://calculator.aws/#/estimate?id=6e4802bd1c499c32e1d1237525158a48038a4582)
 
-This is a preliminary infrastructure estimate, not an actual bill.
-Paid API access, Power BI licensing and staff time are excluded.
+<details>
+<summary>Estimate assumptions</summary>
 
-**Cost efficiency:** scheduled batch processing avoids maintaining
-an always-running server. Athena queries only the current cleaned
-snapshot, while Power BI uses imported CSV results.
+The saved configuration includes:
+
+- 210 Athena queries per day.
+- 35 requests per month for each Lambda function.
+- 0.1 GB of S3 storage.
+- 1 GB of outbound transfer.
+
+These are calculator assumptions, not measured workload. Lambda duration and memory inputs are absent from the CSV export, so the configuration needs reconciliation before operational budgeting.
+
+Paid API access, Power BI licensing and staff time are excluded. Retaining historical snapshots increases storage over time.
+
+</details>
+
+## 8. Risks and limitations
+
+Probability and impact are qualitative prototype assessments.
+
+| Risk | Probability | Impact | Mitigation or next step |
+|---|---|---|---|
+| API failures, rate limits or response changes. | Medium | High | Retain raw files and logs; investigate and rerun. Automated HTTP retries and failure alerts are future work. |
+| Incorrect classification or employer extraction. | High | High | Preserve review labels and identification basis; inspect matches before outreach. |
+| Synthetic demand or limited sampling leads to misleading conclusions. | High | High | Label demonstration data and validate with a real survey and broader sources. |
+| Failed collection or an outdated dashboard export. | Medium | High | Check execution logs and freshness; date exports and refresh Power BI. |
+
+### Interpretation boundaries
+
+- Language requirements, work authorisation and international-student eligibility are not verified.
+- Advertisements are not equivalent to available job places.
+- A recently collected advertisement may already be closed.
+- An empty category does not prove that no opportunities exist.
+- Employer names are potential research contacts, not confirmed partners.
+- Operation outside an active AWS Academy lab has not been established.
+- Time savings, outreach conversion and student placements remain unmeasured.
+
+## 9. Project files and AI assistance
+
+| File | Purpose |
+|---|---|
+| [lambda_ingest.py](lambda_ingest.py) | Collect API responses, save raw files and invoke cleaning. |
+| [lambda_clean.py](lambda_clean.py) | Validate, clean and deduplicate records; save snapshots and reports. |
+| [athena_analysis.sql](athena_analysis.sql) | Define tables, analytical views, dashboard exports and KPI checks. |
+| [student_career_survey.csv](student_career_survey.csv) | Synthetic demonstration input. |
+| [survey_generation_prompt.md](survey_generation_prompt.md) | Survey generation prompt and requested realism constraints. |
+| [Power BI files](powerbi/) | Interactive report and PDF export. |
+
+AI assisted with survey generation, English and Hungarian classification keywords, explicit employer phrases, code and documentation.
+
+The survey prompt requested unique IDs, programme/language consistency, varied preferences and no personal data.
+
+**The running pipeline does not call an AI model.** It applies fixed Python validation steps and SQL rules.
+
+To update the report: collect and clean a new snapshot, run the SQL checks and export queries, then refresh Power BI. The survey remains static unless deliberately replaced.
+
+## 10. What the project achieved
+
+| Measured result | What it establishes | Decision supported |
+|---|---|---|
+| **238 → 171 records**, with 67 repeated IDs removed on 6 December. | A traceable cleaning step with an explicit deduplication boundary. | Analyse a consistent snapshot instead of overlapping search responses. |
+| **34 employer names from 77 advertisements** in the employer output. | A filterable list with identification basis. | Select employers for further research and eligibility checks. |
+| **250 responses and 13 directions preserved.** | Student demand remains visible, including directions with no employer matches. | Identify where additional employer research is needed. |
+| **40.0%** of responses in the top three directions; **57.2%** interested in career fairs. | Survey responses become comparable planning priorities. | Demonstrate how real preferences could inform outreach and event planning. |
+
+The prototype connects collection, cleaning, SQL analysis and reporting into an inspectable employer-discovery workflow.
+
+**Next step:** test it with a career centre using real student preferences, verified employers, and measured research time and outreach outcomes.
