@@ -226,3 +226,32 @@ long-term reliability rate.
 Time savings, new partnerships and student placements have not
 been measured. They would require a real survey and a pilot
 with the career centre.
+
+## Risks and mitigations
+
+Probability and impact are qualitative assessments for this prototype.
+
+| Risk | Probability | Impact | Mitigation |
+|---|---|---|---|
+| API failures, rate limits or response changes interrupt ingestion. | Medium | High | Validate response structure, retain raw files and inspect CloudWatch logs before retrying. |
+| Keyword rules misclassify roles or miss unfamiliar wording. | High | Medium | Keep review/unclassified labels and periodically inspect unmatched titles. |
+| Employer extraction misses clients or matches multiple phrases. | Medium | High | Use explicit phrases, retain identification basis and review matches before outreach. |
+| Synthetic preferences and a limited API sample lead to misleading conclusions. | High | High | Label demonstration data clearly; validate findings with a real survey and broader sampling before operational use. |
+| A scheduled run fails while the previous cleaned snapshot remains available. | Medium | High | Check execution logs and dataset freshness; retain history for investigation. |
+| Power BI displays an outdated manual export. | Medium | Medium | Record the snapshot date and repeat the Athena exports and Power BI refresh when updating the report. |
+
+## Important limitations
+
+- Daily API ingestion and cleaning are automated.
+  Athena checks, CSV exports and Power BI updates are manual.
+- Testing in AWS Academy depends on the lab environment and its restrictions.
+  Unattended operation outside an active lab session has not been established.
+- The API sample is not a complete picture of Hungary's internship market.
+- JobData and Jooble provide different amounts of descriptive text.
+- Source-prefixed IDs do not identify duplicate real-world vacancies
+  across different APIs.
+- Employer counts overlap across career directions and should not be
+  added to obtain the total number of employers.
+- Student counts repeat across employers in the combined output.
+- Language requirements, work authorisation and eligibility for
+  international students are not verified.
