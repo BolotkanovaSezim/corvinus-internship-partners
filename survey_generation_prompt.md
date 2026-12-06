@@ -80,3 +80,29 @@ Give me the complete downloadable CSV, a short explanation
 of your assumptions, and a summary of the results.
 Check that there are 250 rows, no duplicate IDs and no
 missing required values.
+## Estimated AWS cost
+
+AWS Pricing Calculator estimate for US East (N. Virginia).
+
+| Service | Estimated monthly cost |
+|---|---:|
+| AWS Lambda — ingestion and cleaning | < $0.01 |
+| Amazon Athena | $0.31 |
+| Amazon S3 Standard | $0.01 |
+| Outbound data transfer allowance | $0.09 |
+| Amazon CloudWatch | < $0.01 |
+| Amazon EventBridge scheduled rule | $0.00 |
+| AWS Glue Data Catalog | < $0.01 |
+| **Total** | **$0.42/month ≈ $5.04/year** |
+
+Service amounts are rounded. The annual estimate is the monthly
+total multiplied by 12.
+
+[View the saved AWS Pricing Calculator estimate](https://calculator.aws/#/estimate?id=6e4802bd1c499c32e1d1237525158a48038a4582)
+
+This is a preliminary infrastructure estimate, not an actual bill.
+Paid API access, Power BI licensing and staff time are excluded.
+
+**Cost efficiency:** scheduled batch processing avoids maintaining
+an always-running server. Athena queries only the current cleaned
+snapshot, while Power BI uses imported CSV results.
