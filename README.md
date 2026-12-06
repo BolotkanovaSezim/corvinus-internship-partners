@@ -189,3 +189,40 @@ a career-direction filter.
 
 Filtering Finance was checked against the exported results:
 7 employer names, 9 advertisements and 36 interested respondents.
+
+## Goal and KPIs
+
+By 10 December 2026, the prototype should provide a university
+career centre with a daily refreshed vacancy dataset and a
+dashboard for exploring employer contacts alongside student demand.
+
+| Category | KPI | Target | Measurement |
+|---|---|---|---|
+| Freshness | Age of the oldest collected record per source in the current dataset. | At most 25 hours: a daily cycle plus a one-hour delay allowance. | Athena freshness query using `source_fetched_at`. |
+| Correctness | Duplicate record IDs and missing required fields in the cleaned dataset. | 0 duplicate source-prefixed IDs; 0 missing IDs, titles, texts or application URLs. | Athena record-count, distinct-ID and required-field checks. |
+| Coverage | Preservation of survey responses and career directions in the survey summary. | 100% of responses and directions retained, including directions with no identified employers. | Compare survey counts with the aggregated output; inspect the LEFT JOIN export. |
+
+Targets are prototype design requirements, not external service SLAs.
+The SQL checks are run manually; they do not send automatic alerts.
+
+Observed evidence:
+
+- The 5 December quality check returned 173 records,
+  173 distinct IDs and 0 records missing required fields.
+- The survey comparison returned 250 responses and 13 directions
+  in both the source and summary.
+- The daily run on 6 December completed successfully;
+  its cleaning report recorded 171 accepted records and 0 rejections.
+
+These observations are individual checks, not a measured
+long-term reliability rate.
+
+## Expected business value
+
+- Reduce repeated manual collection of employer advertisements.
+- Help prioritise employer research by student career direction.
+- Support choosing career-event formats from survey preferences.
+
+Time savings, new partnerships and student placements have not
+been measured. They would require a real survey and a pilot
+with the career centre.
