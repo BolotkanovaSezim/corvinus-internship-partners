@@ -8,7 +8,7 @@ I built Corvinus Career Partners to explore these questions using job advertisem
 |:---:|:---:|:---:|
 | **250 synthetic responses** | **171 records** | **34 employer names · 77 advertisements** |
 
-*Results shown below use the 6 December 2026 vacancy snapshot and a synthetic survey created for this project.*
+*The dashboard uses the 6 December 2026 vacancy snapshot. Student preferences come from a synthetic survey created for this project.*
 
 [View the dashboards](powerbi/PBi_Project_Dashboards.pdf) · [Open the Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [Read the SQL](athena_analysis.sql)
 
@@ -24,7 +24,9 @@ I built Corvinus Career Partners to explore these questions using job advertisem
 8. [Cost](#8-cost)
 9. [What still needs work](#9-what-still-needs-work)
 10. [Code and AI assistance](#10-code-and-ai-assistance)
-11. [What I achieved](#11-what-i-achieved)
+11. [From SQL results to a collaboration proposal](#11-from-sql-results-to-a-collaboration-proposal)
+12. [Future expansion: where students already work](#12-future-expansion-where-students-already-work)
+13. [What I achieved](#13-what-i-achieved)
 
 ## 1. Why I built this
 
@@ -32,17 +34,17 @@ At career fairs in Hungary, I encountered employers whose opportunities were lim
 
 I wanted to explore whether combining vacancy data with student interests could give a career centre a better starting point for those decisions.
 
-The idea is straightforward: collect advertisements, identify the employers behind them, and compare their activity with the directions students want to pursue. The career centre can then investigate the most relevant contacts and ask about opportunities, eligibility and possible events.
+The idea is to collect advertisements, identify the employers behind them, and compare their activity with the directions students want to pursue. The career centre can then investigate relevant contacts and ask about opportunities, eligibility and possible events.
 
 | Task | What I built to support it |
 |---|---|
 | Find employers active in a career direction. | A filterable list built from two vacancy APIs. |
 | Compare employer activity with student interests. | SQL outputs connecting advertisements and survey responses by direction. |
-| Explore suitable event formats. | A dashboard showing interest in fairs, workshops, lectures and company visits. |
+| Explore suitable event formats. | A report showing interest in fairs, workshops, lectures and company visits. |
 
 The main user I designed for is the university career centre’s employer relations team. Students would benefit from more relevant outreach; a university data or IT owner would maintain the pipeline.
 
-My goal for 10 December 2026 was to demonstrate daily vacancy collection, combine it with survey data, and produce a report whose numbers I could trace back to the data and checks.
+My goal for 10 December 2026 was to demonstrate daily vacancy collection, combine it with survey data, and produce recommendations whose numbers I could trace back to the data and checks.
 
 ## 2. What the dashboards show
 
@@ -70,13 +72,13 @@ With a real survey, this page would help the career centre decide where to focus
 
 The second page contains **34 employer names associated with 77 advertisements**. Users can filter by direction and see how each name was identified.
 
-Finance is a useful example: **36 interested respondents, 7 employer names and 9 advertisements**. I checked this combination using the Finance filter and the exported results.
+Finance is one example: **36 interested respondents, 7 employer names and 9 advertisements**. I checked this combination using the Finance filter and the exported results.
 
 Legal & Compliance shows a different situation: **8 interested respondents and no identified employers in the sample**. That gives the career centre a reason to search more broadly in this direction.
 
-These names are starting points for research. Before contacting an employer as a potential partner, the career centre would still need to check relevant roles, language requirements and eligibility.
-
 An employer can appear in several directions, and student counts repeat across employer rows. Adding those rows would overstate the totals.
+
+I then used additional SQL queries to move from this overview to a specific collaboration proposal, described in Section 11.
 
 ## 3. How I built the pipeline
 
@@ -151,7 +153,7 @@ For deduplication, I use **source + API record ID**. This removes repeated searc
 
 ## 5. How I checked the results
 
-I used three checks to answer practical questions: is the data recent, did cleaning preserve valid records, and did the survey join lose any demand?
+I used three checks to answer practical questions: is the data recent, are the required values complete and unique, and did aggregation preserve the survey responses?
 
 | Check | Target | Result |
 |---|---|---|
@@ -196,7 +198,7 @@ On 6 December, the log recorded **eight saved responses, 238 input records, 67 r
 
 Request IDs link the raw files and historical output to the same run. The execution occurred at the expected schedule time, although the log does not record what triggered it.
 
-My next verification step is to run the simplified Python code and consolidated SQL in AWS again. The executions above were recorded before those final changes.
+The successful Lambda runs were recorded before the final Python simplification. That version still needs a fresh AWS run. The two additional analytical queries in Section 11 were run separately in Athena.
 
 ## 7. Why I chose these services
 
@@ -246,7 +248,7 @@ API fees, Power BI licensing and staff time are excluded. Keeping more historica
 
 ## 9. What still needs work
 
-The prototype gave me an employer list to investigate. Using it for real university decisions would require a real survey and a review of the shortlisted employers.
+Using the results for university decisions would require a real survey and a review of the shortlisted employers.
 
 | Risk | Probability | Impact | How I would address it |
 |---|---|---|---|
@@ -280,15 +282,174 @@ I then used those terms in fixed SQL rules. The running pipeline does not call a
 
 The survey prompt requested unique IDs, consistent programme languages and study years, varied preferences and no personal data. To update the report, I collect a new snapshot, run the SQL checks and exports, and refresh Power BI. The survey stays unchanged until I replace it.
 
-## 11. What I achieved
+## 11. From SQL results to a collaboration proposal
 
-I started with a question from my own experience at career fairs. The project now brings vacancy collection and student preferences into a report that a career centre could use to begin employer research.
+Once the pipeline and dashboards were working, I wanted to take the analysis further: which employer would I investigate first, and what would I propose?
 
-| Result | Why it matters |
+### Start with the employer ranking
+
+My first query counted advertisements and career directions by employer, then connected those directions with the survey.
+
+| Employer | Advertisements | Career directions | Respondents in matching directions |
+|---|---:|---:|---:|
+| Bosch | **18** | **6** | **101** |
+| SAP | 11 | 5 | 108 |
+| Eventrend Project | 7 | 3 | 73 |
+| Morgan Stanley | 4 | 2 | 66 |
+| Intesa Sanpaolo Group | 3 | 3 | 76 |
+
+<!-- Add the employer-ranking SQL screenshot here. -->
+
+Bosch had the most advertisements and covered the most career directions in this sample. Its six directions were Administration, Engineering, HR, IT & Data, Logistics, and Project & Operations.
+
+SAP covered directions chosen by more survey respondents. This gave me two different perspectives: Bosch led in advertisement activity, while SAP had a slightly larger overlap with the synthetic preferences.
+
+The respondent counts describe interest in career directions, rather than a preference for a particular employer. They also overlap between companies.
+
+My collection choices affect the ranking: Bosch and SAP both have dedicated JobData requests. I therefore use the table to prioritise research within this sample, rather than rank employers across the Hungarian market.
+
+<details>
+<summary>SQL: employer activity and overlap with student interests</summary>
+
+```sql
+WITH employer_directions AS (
+    SELECT
+        employer,
+        job_direction,
+        SUM(advertisement_count) AS advertisements
+    FROM career_partners.employer_opportunities
+    GROUP BY employer, job_direction
+)
+SELECT
+    e.employer,
+    SUM(e.advertisements) AS advertisements,
+    COUNT(*) AS career_directions,
+    ARRAY_JOIN(
+        ARRAY_AGG(e.job_direction ORDER BY e.job_direction),
+        ', '
+    ) AS directions,
+    SUM(s.respondents) AS students_in_matching_directions
+FROM employer_directions e
+JOIN career_partners.event_interest s
+    ON e.job_direction = s.preferred_direction
+GROUP BY e.employer
+ORDER BY advertisements DESC, career_directions DESC;
+```
+
+The first aggregation keeps one row per employer and direction before joining survey counts. This avoids counting the same direction’s respondents repeatedly within one employer.
+
+</details>
+
+### Check the university context
+
+Before recommending a new partnership, I checked Corvinus’ published information. **Robert Bosch Kft. is already listed among the university’s dual-education partners.**
+
+[Source: Corvinus — corporate partners in dual education](https://www.uni-corvinus.hu/fooldal/kepzes/dualis-kepzes/vallalati-partnerek/)
+
+This changed the question I would bring to the career centre: could the existing relationship support additional career events in the directions highlighted by the analysis?
+
+The published connection gives a starting point for that discussion. The career centre would still need to confirm the current scope of cooperation and whether a proposed activity is already offered.
+
+### Find a specific topic and format
+
+My second query broke down Bosch and SAP by career direction and added the event preferences for each group.
+
+| Employer and direction | Advertisements | Interested respondents | Event preference worth exploring |
+|---|---:|---:|---|
+| Bosch · Project & Operations | 2 | 19 | **13 selected a workshop; 17 selected a career fair.** |
+| Bosch · Logistics | 4 | 12 | **6 selected a company visit, the most selected format in this group.** |
+| SAP · Marketing & Sales | 1 | 34 | **22 selected a career fair; 13 selected a guest lecture.** |
+
+<!-- Add the employer-direction and event-preference SQL screenshot here. -->
+
+These examples lead to different conversations. Bosch’s Logistics results suggest exploring a company visit. SAP’s Marketing & Sales results suggest a career-fair conversation or guest lecture, while the single advertisement gives little evidence of the scale of hiring.
+
+I chose **Bosch / Project & Operations** as the main workshop example: there were two relevant advertisements, and **13 of the 19 respondents in that direction selected practical workshops — 68.4%**.
+
+Career fairs were even more popular in this group, at **17 of 19 — 89.5%**. A workshop would be a focused activity to test alongside broader career-fair participation.
+
+<details>
+<summary>SQL: career directions and event preferences for Bosch and SAP</summary>
+
+```sql
+SELECT
+    employer,
+    job_direction,
+    SUM(advertisement_count) AS advertisements,
+    MAX(interested_students) AS interested_students,
+    MAX(career_fair_interest) AS career_fair_interest,
+    MAX(workshop_interest) AS workshop_interest,
+    MAX(guest_lecture_interest) AS guest_lecture_interest,
+    MAX(company_visit_interest) AS company_visit_interest
+FROM career_partners.employer_engagement_overview
+WHERE employer IN ('bosch', 'sap')
+GROUP BY employer, job_direction
+ORDER BY employer, interested_students DESC, advertisements DESC;
+```
+
+The event counts belong to respondents interested in the direction. They do not measure interest in attending an event with that particular employer.
+
+`MAX` preserves the direction-level survey values when combining employer rows.
+
+</details>
+
+### The proposal I would take to the career centre
+
+I would propose discussing a **Bosch-led Project & Operations workshop**, built around a practical task and a conversation about relevant internship roles.
+
+```mermaid
+flowchart TD
+    A["Bosch: 2 Project & Operations advertisements"] --> C["A possible topic for employer engagement"]
+    B["13 of 19 respondents selected workshops"] --> C
+    C --> D["Discuss a Bosch-led practical workshop"]
+    D --> E["Validate interest with real students"]
+    E --> F["Run a pilot and measure participation"]
+```
+
+The advertisements give a topic to investigate with Bosch. The survey shows how student preferences could help choose a format. Before organising the event, I would check real student interest, discuss the idea with the career centre and Bosch, and confirm the language and participation requirements.
+
+| Pilot step | What I would learn |
 |---|---|
-| **238 input records → 171 cleaned records** on 6 December. | Repeated source IDs are removed, with raw files and history available for investigation. |
-| **34 employer names associated with 77 advertisements.** | There is a concrete list to filter, review and develop into outreach contacts. |
-| **250 survey responses and 13 directions preserved.** | Student interests remain visible even where the employer sample has gaps. |
-| **Two Power BI pages with checked Finance results.** | Users can move from an overall view of demand to a specific employer research task. |
+| Ask real students about the topic and format. | Whether there is enough interest to organise the event. |
+| Discuss the proposal with the career centre and Bosch. | Whether it fits the existing relationship and the employer’s capacity. |
+| Track registrations and attendance. | Whether expressed interest becomes participation. |
+| Collect student and employer feedback. | Whether the activity is useful enough to repeat or develop further. |
 
-The next step I would take is a pilot with the career centre: collect real preferences, verify the employer list, and measure how long it takes to prepare an outreach shortlist. That would show whether the workflow helps the people I designed it for.
+This is the decision process I wanted the project to support: collect evidence, identify an overlap, check the university context, and prepare a proposal that the career centre can evaluate.
+
+## 12. Future expansion: where students already work
+
+While working on this project, I realised that job advertisements show only part of the picture. I know at least four friends currently working at Bosch, and several classmates also work at the same companies. These conversations made me interested in another question: where are Corvinus students already building their careers?
+
+I would extend the project with a voluntary survey of students who are currently employed or completing an internship.
+
+| Information collected | What it would help explore |
+|---|---|
+| Study programme | Which employers appear among respondents from each programme. |
+| Employer | Where students are already gaining experience. |
+| Role and career direction | Which types of work students enter during their studies. |
+| Internship or other employment | How their experience connects with the opportunities found in advertisements. |
+
+The survey would not ask for names, and published results would be aggregated to avoid identifying individual students.
+
+Combining these responses with the vacancy data could reveal employers worth investigating even when they are less visible in the collected advertisements. It could also help the career centre approach a company with a more specific idea: a programme-focused event, mentoring activity or internship initiative.
+
+For example, if several Data Science in Business respondents report working at the same employer, the career centre could investigate that connection and discuss whether there is scope for cooperation.
+
+I would describe these as patterns among respondents. A voluntary survey would not capture every employed student or establish a company’s recruitment policy, but it could reveal useful contacts and questions for further research.
+
+## 13. What I achieved
+
+I started with a question from my own experience at career fairs. I now have a pipeline that collects employer advertisements, a report that connects them with student preferences, and a worked example of how those results could inform a university decision.
+
+| Result | What I can do with it |
+|---|---|
+| **238 input records → 171 cleaned records** on 6 December. | Work from a traceable snapshot with repeated source IDs removed. |
+| **34 employer names associated with 77 advertisements.** | Build and filter a concrete employer research list. |
+| **250 survey responses and 13 directions preserved.** | Keep student interests visible, including directions with no employer matches. |
+| **Employer ranking and direction-level event analysis.** | Explain why a company and an activity deserve further investigation. |
+| **Bosch collaboration case.** | Take a specific workshop proposal to the career centre, supported by advertisement data, survey preferences and an official university source. |
+
+The next step I would take is a career-centre pilot: replace the synthetic preferences with real responses, verify the employer contacts, and test one focused activity.
+
+I would measure the time needed to prepare the shortlist, student participation and feedback from both sides. That would let me assess whether the workflow helps the career centre turn employer research into useful opportunities for students.
