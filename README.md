@@ -152,7 +152,7 @@ Both checks changed the rules used by the final analysis. New titles and agency 
 
 ## 6. KPIs, validation and repeated execution
 
-The project measures five KPIs from five categories. Every target has a basis in the pipeline design, in my own measurements, or in my cost estimate. All queries are in [`kpi_checks_simple.sql`](kpi_checks_simple.sql). They read the cleaning report that `lambda_clean.py` writes to S3 after every run (table `cleaning_reports`, view `kpi_run_history`) and the curated data, so the KPIs are calculated from the pipeline's own outputs.
+The project measures five KPIs from five categories. Every target has a basis in the pipeline design, in my own measurements, or in my cost estimate. All queries are in [`kpi_checks_Athena.sql`](kpi_checks_Athena.sql). They read the cleaning report that `lambda_clean.py` writes to S3 after every run (table `cleaning_reports`, view `kpi_run_history`) and the curated data, so the KPIs are calculated from the pipeline's own outputs.
 
 ### 6.1 KPI table
 
@@ -180,19 +180,11 @@ The project measures five KPIs from five categories. Every target has a basis in
 
 **Interpretation.** The data-quality KPIs (K3, K4b) are met. K1 and K2 are not met in the test period because the pipeline ran only when I started it by hand, and no runs happened on 3, 4, 7, 8 and 9 December. The AWS Academy lab has to be open for the schedule to run, and I did not open it on those days. This is a real limit of the lab setup; a production version would run in a normal AWS account. K4a is 0.6 percentage points below the target: new job titles appear every day and not all match my keyword rules, so the KPI shows when the rules need an update.
 
-**Measurement from 10 December** (first day with the final code and the daily schedule):
-
-[[Run the K1, K2 and K3b queries again on the day of submission and fill in this table.]]
-
-| KPI | Target | Result on [[date]] | Status |
-|---|---|---|---|
-| K1 | ≤ 25 h | [[ ]] | [[ ]] |
-| K2 | ≥ 95% | [[ ]] | [[ ]] |
-| K3b | ≤ 1% | [[ ]] | [[ ]] |
+**Measurement on 10 December** (first scheduled run with the final code, 10:00 UTC): 242 input records, 174 accepted, 68 repeated IDs removed, 0 rejected. K3b: 0 of 242 (0.0%), target met. K1 and K2 compare several days of runs, so they can be calculated from the second scheduled run (11 December) onwards. The queries are in `kpi_checks_Athena.sql`.
 
 ### 6.3 Evidence that the pipeline runs repeatedly
 
-Seven runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi_run_history ORDER BY processed_ts;`). Times are UTC.
+Eight runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi_run_history ORDER BY processed_ts;`). Times are UTC.
 
 | # | Run time | Trigger | Input records | Repeated IDs removed | Accepted | Rejected |
 |---|---|---|---:|---:|---:|---:|
@@ -203,8 +195,7 @@ Seven runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi
 | 5 | 2026-12-02 22:26 | Manual test | 238 | 60 | 178 | 0 |
 | 6 | 2026-12-05 21:36 | Manual reference run | 238 | 65 | 173 | 0 |
 | 7 | 2026-12-06 10:00 | **Scheduled (EventBridge)** | 238 | 67 | 171 | 0 |
-
-[[Paste a screenshot of the kpi_run_history result here, and add the runs from 10 December onwards to the table.]]
+| 8 | 2026-12-10 10:00 | **Scheduled (EventBridge)** | 242 | 68 | 174 | 0 |
 
 The scheduled run on 6 December saved eight responses, rejected no records and completed ingestion in approximately **8.76 seconds**, including the cleaning invocation. Request IDs link raw files and historical output to the same run.
 
