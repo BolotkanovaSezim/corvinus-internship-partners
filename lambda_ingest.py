@@ -132,9 +132,8 @@ def lambda_handler(event, context):
                 request, "jooble", f"{keyword}/page_{page}", run_id
             )
             results.append(result)
-
-            if result["received_records"] == 0:
-                break
+            # No early break: every expected file must exist in every run,
+            # otherwise the cleaning step would read an older run's file.
 
     # 3. Run cleaning for both sources.
     response = lambda_client.invoke(
