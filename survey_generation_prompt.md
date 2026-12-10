@@ -80,11 +80,3 @@ Give me the complete downloadable CSV, a short explanation
 of your assumptions, and a summary of the results.
 Check that there are 250 rows, no duplicate IDs and no
 missing required values.
-
-
-This is a preliminary infrastructure estimate, not an actual bill.
-Paid API access, Power BI licensing and staff time are excluded.
-
-**Cost efficiency:** scheduled batch processing avoids maintaining
-an always-running server. Athena queries only the current cleaned
-snapshot, while Power BI uses imported CSV results.
