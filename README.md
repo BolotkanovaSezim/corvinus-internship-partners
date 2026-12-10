@@ -4,7 +4,7 @@
 
 I built an AWS pipeline that collects job advertisements, identifies employers and connects their activity with student preferences. The output helps a university career centre investigate potential partners, understand gaps in coverage and examine opportunities for English-speaking students.
 
-[Dashboard PDF](powerbi/PBi_Project_Dashboards.pdf) · [Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [SQL analysis](athena_analysis.sql)
+[Dashboard PDF](powerbi/PBi_Project_Dashboards.pdf) · [Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [SQL analysis](athena_analysis.sql) · [KPI queries](kpi_checks_simple.sql)
 
 ## Contents
 
@@ -13,7 +13,7 @@ I built an AWS pipeline that collects job advertisements, identifies employers a
 3. [Data sources](#3-data-sources)
 4. [Implementation](#4-implementation)
 5. [How exploratory queries improved the analysis](#5-how-exploratory-queries-improved-the-analysis)
-6. [Validation and repeated execution](#6-validation-and-repeated-execution)
+6. [KPIs, validation and repeated execution](#6-kpis-validation-and-repeated-execution)
 7. [Dashboards: from student demand to employer research](#7-dashboards-from-student-demand-to-employer-research)
 8. [Bosch: potential for broader cooperation](#8-bosch-potential-for-broader-cooperation)
 9. [Opening opportunities for international students](#9-opening-opportunities-for-international-students)
@@ -38,7 +38,7 @@ I designed this project to support the research behind partnership decisions. Th
 
 The proposed workflow moves from searching separate sources repeatedly to reviewing a refreshed employer list, comparing career directions and investigating selected opportunities.
 
-**Goal:** by 10 December 2026, demonstrate daily vacancy collection and a report supporting employer research, with measurable freshness, correctness and coverage criteria.
+**Goal:** by 10 December 2026, demonstrate daily vacancy collection and a report supporting employer research, with measurable freshness, reliability, correctness, coverage and cost criteria.
 
 ## 2. Pipeline architecture
 
@@ -50,14 +50,15 @@ flowchart TD
     I --> C["Lambda: clean"]
     R --> C
     C --> S["S3: current JSONL + history"]
-    C --> L["Cleaning report + CloudWatch"]
+    C --> L["Cleaning report (S3) + CloudWatch"]
     S --> Q["Athena: analytical views"]
+    L --> Q
     U["S3: synthetic survey CSV"] --> Q
     Q --> X["Manual CSV exports"]
     X --> P["Power BI + employer analysis"]
 ```
 
-An EventBridge rule targets ingestion at **10:00 UTC daily**. Ingestion saves the responses before invoking cleaning. Athena reads the cleaned files and survey, while Power BI presents manually exported results.
+An EventBridge rule targets ingestion at **10:00 UTC daily**. Ingestion saves the responses before invoking cleaning. Athena reads the cleaned files, the survey and the cleaning reports (used for the KPIs), while Power BI presents manually exported results.
 
 **Scheduled:** API collection and cleaning.  
 **Manual:** SQL checks, analytical queries, exports and dashboard refresh.
@@ -67,6 +68,7 @@ An EventBridge rule targets ingestion at **10:00 UTC daily**. Ingestion saves th
 | Daily batch collection | Partnership research does not require second-by-second updates. |
 | Lambda rather than an always-running server | Short Python jobs without server maintenance. |
 | S3 and Athena rather than a database server | Snapshot storage and SQL directly over files. |
+| JSON/JSONL files rather than Parquet | A snapshot is small (hundreds of KB), so Parquet and partitioning would not save measurable cost. For much larger data I would convert to partitioned Parquet in the cleaning step. |
 | Glue Data Catalog | Table metadata for Athena; no Glue ETL job needed. |
 | CloudWatch | Execution logs and metrics for investigation. |
 | Power BI Desktop | Interactive analysis and a PDF; imported results avoid repeated AWS queries while viewing. |
@@ -91,9 +93,9 @@ I separated collection, cleaning and analysis so each stage can be inspected ind
 
 ### Collection: preserve the source evidence
 
-[lambda_ingest.py](lambda_ingest.py) requests both APIs and stores their original responses in S3. Files are organised by source, search and ingestion run.
+[lambda_ingest.py](lambda_ingest.py) requests both APIs and stores their original responses in S3. Files are organised by source, search and ingestion run. Each run makes eight API calls (four JobData, four Jooble).
 
-The function records collection timestamps and response counts, then invokes cleaning synchronously. Invalid responses or a cleaning error stop the execution rather than reporting success.
+The function records collection timestamps and response counts, then invokes cleaning synchronously. Invalid responses or a cleaning error stop the execution rather than reporting success. Both Jooble pages are requested and saved in every run, even if the first page is empty, so a complete set of files always exists for the cleaning step.
 
 ### Cleaning: create a consistent snapshot
 
@@ -106,7 +108,7 @@ It:
 - Removes repeated source-prefixed IDs.
 - Checks that the selected input files belong to one ingestion run.
 - Saves historical output before replacing the current snapshot.
-- Writes a report containing accepted, rejected and duplicate counts.
+- Writes a report containing accepted, rejected and duplicate counts and the oldest and newest collection time. The KPI queries read these reports.
 
 Deduplication uses **source + API ID**. The same underlying vacancy can therefore remain across different APIs.
 
@@ -148,18 +150,66 @@ I added agency-client patterns and retained `identification_basis`. This makes i
 
 Both checks changed the rules used by the final analysis. New titles and agency wording will require further review.
 
-## 6. Validation and repeated execution
+## 6. KPIs, validation and repeated execution
 
-The acceptance checks cover three categories and are measured in Athena.
+The project measures five KPIs from five categories. Every target has a basis in the pipeline design, in my own measurements, or in my cost estimate. All queries are in [`kpi_checks_simple.sql`](kpi_checks_simple.sql). They read the cleaning report that `lambda_clean.py` writes to S3 after every run (table `cleaning_reports`, view `kpi_run_history`) and the curated data, so the KPIs are calculated from the pipeline's own outputs.
 
-| KPI | Target and basis | Reference result |
-|---|---|---|
-| **Freshness:** oldest collection timestamp per source. | **≤25 hours:** daily collection plus one hour for delays. | **0.38 hours; PASS** for both sources. |
-| **Correctness:** ID uniqueness and required fields. | **0 duplicate IDs; 0 missing required fields**, following the cleaning contract. | **173 records, 173 distinct IDs, 0 incomplete records.** |
-| **Coverage:** survey responses and directions retained. | **100% preserved** through aggregation. | **250/250 responses and 13/13 directions.** |
+### 6.1 KPI table
+
+| # | Category | KPI | Target | How measured | Basis for the target |
+|---|---|---|---|---|---|
+| K1 | Freshness | Gap between two consecutive runs | ≤ 25 h | `LAG(processed_ts)` over `kpi_run_history` | EventBridge runs once a day (24 h) plus 1 h allowance for API delay. A run takes about 9 s. |
+| K2 | Reliability | Share of days with a complete run | ≥ 95% | Days with a cleaning report ÷ days since the start | At most 1 missed day in 20. 100% is not realistic: the job APIs offer no SLA and the schedule depends on the AWS Academy session being open. |
+| K3 | Correctness | (a) duplicate IDs and incomplete records in the curated data; (b) rejected records | (a) 0 and 0; (b) ≤ 1% | (a) `COUNT(*) - COUNT(DISTINCT record_id)` and blank checks on `vacancies`; (b) `rejected_records ÷ input_records` | (a) The cleaning step removes duplicate IDs and rejects invalid records, so anything above 0 means a fault. (b) 0 rejected out of 1066 records in the test runs; 1% (about 2 of 238) allows a few bad records but flags a changed API format. |
+| K4 | Coverage | (a) candidate ads with a career direction; (b) students whose direction has at least one employer | (a) ≥ 90%; (b) ≥ 90% | (a) `classified ÷ candidates` on `vacancies_enriched`; (b) survey joined with `employer_opportunities` | (a) 120 of 130 (92.3%) after the rules were tuned; the target sits just below that level. (b) The largest direction (Finance) is 36/227 = 15.9% of students, so an uncovered large direction would drop coverage below 90%. |
+| K5 | Cost | Monthly AWS cost | ≤ $1.00 | AWS billing / Cost Explorer | AWS Pricing Calculator estimate of $0.42 per month ([link](https://calculator.aws/#/estimate?id=6e4802bd1c499c32e1d1237525158a48038a4582)), with about 2x headroom. |
+
+### 6.2 Results
+
+**Initial measurement, 2 to 9 December 2026 (test period, before daily operation):**
+
+| KPI | Target | Result | Status |
+|---|---|---|---|
+| K1 | ≤ 25 h | Longest gap 71 h (between 2 and 5 December) | Not met |
+| K2 | ≥ 95% | 3 of 8 days (37.5%) | Not met |
+| K3a | 0 and 0 | 171 records, 0 duplicate IDs, 0 incomplete | Met |
+| K3b | ≤ 1% | 0 rejected of 1066 input records (0.0%) | Met |
+| K4a | ≥ 90% | 110 of 123 candidate ads (89.4%) | Slightly below target |
+| K4b | ≥ 90% | 219 of 227 students (96.5%) | Met |
+| K5 | ≤ $1.00 | $0.42 estimated; the actual bill was not checked | Estimate within target |
+
+**Interpretation.** The data-quality KPIs (K3, K4b) are met. K1 and K2 are not met in the test period because the pipeline ran only when I started it by hand, and no runs happened on 3, 4, 7, 8 and 9 December. The AWS Academy lab has to be open for the schedule to run, and I did not open it on those days. This is a real limit of the lab setup; a production version would run in a normal AWS account. K4a is 0.6 percentage points below the target: new job titles appear every day and not all match my keyword rules, so the KPI shows when the rules need an update.
+
+**Measurement from 10 December** (first day with the final code and the daily schedule):
+
+[[Run the K1, K2 and K3b queries again on the day of submission and fill in this table.]]
+
+| KPI | Target | Result on [[date]] | Status |
+|---|---|---|---|
+| K1 | ≤ 25 h | [[ ]] | [[ ]] |
+| K2 | ≥ 95% | [[ ]] | [[ ]] |
+| K3b | ≤ 1% | [[ ]] | [[ ]] |
+
+### 6.3 Evidence that the pipeline runs repeatedly
+
+Seven runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi_run_history ORDER BY processed_ts;`). Times are UTC.
+
+| # | Run time | Trigger | Input records | Repeated IDs removed | Accepted | Rejected |
+|---|---|---|---:|---:|---:|---:|
+| 1 | 2026-12-02 19:19 | Manual test | 38 | 0 | 38 | 0 |
+| 2 | 2026-12-02 20:07 | Manual test | 38 | 0 | 38 | 0 |
+| 3 | 2026-12-02 20:59 | Manual test | 38 | 0 | 38 | 0 |
+| 4 | 2026-12-02 21:09 | Manual test | 238 | 60 | 178 | 0 |
+| 5 | 2026-12-02 22:26 | Manual test | 238 | 60 | 178 | 0 |
+| 6 | 2026-12-05 21:36 | Manual reference run | 238 | 65 | 173 | 0 |
+| 7 | 2026-12-06 10:00 | **Scheduled (EventBridge)** | 238 | 67 | 171 | 0 |
+
+[[Paste a screenshot of the kpi_run_history result here, and add the runs from 10 December onwards to the table.]]
+
+The scheduled run on 6 December saved eight responses, rejected no records and completed ingestion in approximately **8.76 seconds**, including the cleaning invocation. Request IDs link raw files and historical output to the same run.
 
 <details>
-<summary>See the Athena validation results</summary>
+<summary>Earlier validation screenshots (6 December snapshot)</summary>
 
 <img width="725" height="367" alt="Freshness check" src="https://github.com/user-attachments/assets/77ae3603-78e6-42c5-b711-1abfd224b566" />
 
@@ -167,29 +217,17 @@ The acceptance checks cover three categories and are measured in Athena.
 
 <img width="716" height="433" alt="Survey coverage check" src="https://github.com/user-attachments/assets/085f8851-1ff0-48fd-8592-9c78b682960e" />
 
-</details>
-
-AWS describes [freshness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-DataFreshness.html), [completeness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Completeness.html) and [uniqueness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Uniqueness.html). My implementation uses SQL checks rather than Glue Data Quality.
-
-### Repeated processing
-
-| Execution | Input records | Repeated IDs removed | Accepted |
-|---|---:|---:|---:|
-| Manual reference run | 238 | 65 | 173 |
-| Subsequent run at the scheduled time | 238 | 67 | 171 |
-
-The subsequent run saved eight responses, rejected no records and completed ingestion in approximately **8.76 seconds**, including the cleaning invocation. Request IDs link raw files and historical output to the same run.
-
-<details>
-<summary>See the successful Lambda execution</summary>
-
 <img width="959" height="482" alt="Successful manual Lambda execution" src="https://github.com/user-attachments/assets/351fa18f-5d7f-4e52-bd88-5d46e893001e" />
 
 </details>
 
-The validation screenshots and subsequent cleaning report describe different snapshots. The three checks need repeating on the newer snapshot.
+AWS describes [freshness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-DataFreshness.html), [completeness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Completeness.html) and [uniqueness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-Uniqueness.html). My implementation uses SQL checks rather than Glue Data Quality.
 
-The recorded runs predate the final Python simplification, which also needs a fresh AWS run. The analytical queries below were executed separately in Athena.
+### 6.4 Limits of the KPIs
+
+- K4a measures that a direction was assigned, not that it is correct. Checking accuracy would need a manually labelled sample.
+- K4b uses a synthetic survey, so it shows the method, not real student demand.
+- K5 uses the estimate from the Pricing Calculator, not a real bill.
 
 ## 7. Dashboards: from student demand to employer research
 
@@ -398,9 +436,11 @@ The project does not reveal how Corvinus currently establishes every partnership
 
 ### What can already be measured
 
+The pipeline KPIs (freshness, reliability, correctness, coverage, cost) are defined in [section 6](#6-kpis-validation-and-repeated-execution). The business metrics below use the same data.
+
 | Metric | Calculation | Result |
 |---|---|---|
-| Demand coverage by direction | Respondents whose specified direction appears in the employer output ÷ respondents with a specified direction. | **219/227 — 96.5%**. The gap is Legal & Compliance. |
+| Demand coverage by direction (KPI K4b) | Respondents whose specified direction appears in the employer output ÷ respondents with a specified direction. | **219/227 — 96.5%**. The gap is Legal & Compliance. |
 | Employer concentration | Bosch advertisements ÷ all advertisements in the employer output. | **18/77 — 23.4%**. Highlights both activity and sample concentration. |
 | Language-screening yield | Full descriptions mentioning English without a detected Hungarian requirement ÷ all reviewed full descriptions mentioning English. | **31/35 — 88.6%**. Describes this screening output, not market-wide accessibility. |
 
@@ -443,7 +483,7 @@ The saved AWS Pricing Calculator estimate for **US East (N. Virginia)** is **$0.
 
 The configuration contains 210 Athena queries per day, 35 monthly requests per Lambda, 0.1 GB of S3 storage and 1 GB of outbound transfer.
 
-These inputs need aligning with actual usage before operational budgeting. Lambda memory and duration inputs are absent from the CSV export.
+These inputs were set before the final design and were not recalculated afterwards. The pipeline itself runs about 30 times per month (one scheduled run per day). Lambda memory and duration inputs are absent from the CSV export.
 
 API fees, Power BI licensing and staff time are excluded. Retaining history increases storage over time.
 
@@ -455,15 +495,16 @@ Probability and impact use Low, Medium and High ratings.
 
 | Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
-| API failure or changed response format | Medium | High | Retain raw files and logs; add retries and alerts. |
-| Incorrect classification or extraction | High | High | Review samples and update rules. |
+| Scheduled runs missed because the AWS Academy lab is not open | High (it happened, see section 6) | Medium | Open the lab every morning before 10:00 UTC; a production version would run in a normal AWS account. Missed days are counted in KPI K2. |
+| API failure or changed response format | Medium | High | Raw files and logs are retained. Retries and alerts are planned, not yet implemented. The rejected-records KPI (K3b) would show a format change. |
+| Incorrect classification or extraction | High | High | Review samples and update rules. KPI K4a shows when coverage drops. |
 | Biased priorities from synthetic or limited data | High | High | Collect real responses and broaden sources. |
 | Outdated manual dashboard export | Medium | Medium | Check freshness and record export versions. |
 | Assumed eligibility or partnership scope | Medium | High | Verify requirements and arrangements with employers. |
 
 Advertisement counts are records, not available job places. Collection timestamps do not confirm that vacancies remain open. Other languages, qualifications and work-authorisation conditions need checking before referrals.
 
-Reliable operation outside an active AWS Academy lab, long-term success rates and actual employment benefits remain to be tested.
+Long-term success rates outside an active AWS Academy lab and actual employment benefits remain to be tested.
 
 ## 13. Future expansion
 
