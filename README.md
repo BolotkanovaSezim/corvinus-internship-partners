@@ -4,7 +4,7 @@
 
 I built an AWS pipeline that collects job advertisements, identifies employers and connects their activity with student preferences. The output helps a university career centre investigate potential partners, understand gaps in coverage and examine opportunities for English-speaking students.
 
-[Dashboard PDF](powerbi/PBi_Project_Dashboards.pdf) · [Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [SQL analysis](athena_analysis.sql) · [KPI queries](kpi_checks_simple.sql)
+[Dashboard PDF](powerbi/PBi_Project_Dashboards.pdf) · [Power BI report](powerbi/Corvinus_Career_Partners.pbix) · [SQL analysis](athena_analysis.sql) · [KPI queries](kpi_checks_Athena.sql)
 
 ## Contents
 
