@@ -1,7 +1,4 @@
 -- KPI queries for the Corvinus Career Partners pipeline (Athena, database career_partners).
--- Every KPI is one short query. Run the two setup statements first.
--- Official measurement period starts on 2026-12-10 (first day with the final code and the
--- daily schedule). Use DATE '2026-12-02' instead to see the whole test period.
 
 -- SETUP 1: read the cleaning report that lambda_clean.py writes to S3 after every run.
 CREATE EXTERNAL TABLE IF NOT EXISTS career_partners.cleaning_reports (
@@ -50,7 +47,7 @@ ORDER BY processed_ts;
 SELECT COUNT(DISTINCT run_date) AS days_with_run,
        DATE_DIFF('day', DATE '2026-12-10', CURRENT_DATE) AS days_expected,
        ROUND(100.0 * COUNT(DISTINCT run_date)
-             / DATE_DIFF('day', DATE '2026-12-10', CURRENT_DATE), 1) AS reliability_pct
+             / NULLIF(DATE_DIFF('day', DATE '2026-12-10', CURRENT_DATE), 0), 1) AS reliability_pct
 FROM career_partners.kpi_run_history
 WHERE run_date >= DATE '2026-12-10'
   AND run_date < CURRENT_DATE;
