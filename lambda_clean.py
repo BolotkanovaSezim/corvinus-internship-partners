@@ -57,11 +57,13 @@ def lambda_handler(event, context):
     run_ids = set()
     input_count = 0
     duplicate_count = 0
+    fetch_times = []
 
     for folder in FOLDERS:
         data, key, fetched_at = read_latest(folder)
         source = folder.split("/")[0]
         run_ids.add(key.split("/")[-1])
+        fetch_times.append(fetched_at)
 
         # The APIs use different names for similar fields.
         if source == "jobdata":
@@ -191,6 +193,8 @@ def lambda_handler(event, context):
         "accepted_records": len(rows),
         "rejected_records": len(rejected),
         "duplicate_records": duplicate_count,
+        "oldest_source_fetched_at": min(fetch_times),
+        "newest_source_fetched_at": max(fetch_times),
         "output_key": output_key,
         "history_key": history_key,
         "sources": sources,
