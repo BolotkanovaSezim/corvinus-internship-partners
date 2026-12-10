@@ -158,9 +158,9 @@ The project measures five KPIs from five categories. Every target has a basis in
 
 | # | Category | KPI | Target | How measured | Basis for the target |
 |---|---|---|---|---|---|
-| K1 | Freshness | Gap between two consecutive runs | ≤ 25 h | `LAG(processed_ts)` over `kpi_run_history` | EventBridge runs once a day (24 h) plus 1 h allowance for API delay. A run takes about 9 s. |
-| K2 | Reliability | Share of days with a complete run | ≥ 95% | Days with a cleaning report ÷ days since the start | At most 1 missed day in 20. 100% is not realistic: the job APIs offer no SLA and the schedule depends on the AWS Academy session being open. |
-| K3 | Correctness | (a) duplicate IDs and incomplete records in the curated data; (b) rejected records | (a) 0 and 0; (b) ≤ 1% | (a) `COUNT(*) - COUNT(DISTINCT record_id)` and blank checks on `vacancies`; (b) `rejected_records ÷ input_records` | (a) The cleaning step removes duplicate IDs and rejects invalid records, so anything above 0 means a fault. (b) 0 rejected out of 1066 records in the test runs; 1% (about 2 of 238) allows a few bad records but flags a changed API format. |
+| K1 | Freshness | Refresh cadence: gap between two consecutive recorded runs | ≤ 25 h | `LAG(processed_ts)` over `kpi_run_history` | EventBridge runs once a day (24 h) plus 1 h allowance for API delay. A run takes about 9 s. The actual age of the data per source is checked separately in [`athena_analysis.sql`](athena_analysis.sql) (section 7, freshness check). |
+| K2 | Reliability | Share of days with a recorded run | ≥ 95% | Days with a cleaning report ÷ days since the start | At most 1 missed day in 20. 100% is not realistic: the job APIs offer no SLA and the schedule depends on the AWS Academy session being open. |
+| K3 | Correctness | (a) duplicate IDs and incomplete records in the curated data; (b) rejected records | (a) 0 and 0; (b) ≤ 1% | (a) `COUNT(*) - COUNT(DISTINCT record_id)` and blank checks on `vacancies`; (b) `rejected_records ÷ input_records` | (a) The cleaning step removes duplicate IDs and rejects invalid records, so anything above 0 means a fault. (b) 0 rejected out of 1066 records in the test runs; 1% (about 2 of 238) allows a few invalid records and flags a rise in invalid records in completed runs. |
 | K4 | Coverage | (a) candidate ads with a career direction; (b) students whose direction has at least one employer | (a) ≥ 90%; (b) ≥ 90% | (a) `classified ÷ candidates` on `vacancies_enriched`; (b) survey joined with `employer_opportunities` | (a) 120 of 130 (92.3%) after the rules were tuned; the target sits just below that level. (b) The largest direction (Finance) is 36/227 = 15.9% of students, so an uncovered large direction would drop coverage below 90%. |
 | K5 | Cost | Monthly AWS cost | ≤ $1.00 | AWS billing / Cost Explorer | AWS Pricing Calculator estimate of $0.42 per month ([link](https://calculator.aws/#/estimate?id=6e4802bd1c499c32e1d1237525158a48038a4582)), with about 2x headroom. |
 
@@ -172,19 +172,19 @@ The project measures five KPIs from five categories. Every target has a basis in
 |---|---|---|---|
 | K1 | ≤ 25 h | Longest gap 71 h (between 2 and 5 December) | Not met |
 | K2 | ≥ 95% | 3 of 8 days (37.5%) | Not met |
-| K3a | 0 and 0 | 171 records, 0 duplicate IDs, 0 incomplete | Met |
+| K3a | 0 and 0 | 171 records, 0 duplicate IDs, 0 incomplete (snapshot of 6 December) | Met |
 | K3b | ≤ 1% | 0 rejected of 1066 input records (0.0%) | Met |
 | K4a | ≥ 90% | 110 of 123 candidate ads (89.4%) | Slightly below target |
 | K4b | ≥ 90% | 219 of 227 students (96.5%) | Met |
 | K5 | ≤ $1.00 | $0.42 estimated; the actual bill was not checked | Estimate within target |
 
-**Interpretation.** The data-quality KPIs (K3, K4b) are met. K1 and K2 are not met in the test period because the pipeline ran only when I started it by hand, and no runs happened on 3, 4, 7, 8 and 9 December. The AWS Academy lab has to be open for the schedule to run, and I did not open it on those days. This is a real limit of the lab setup; a production version would run in a normal AWS account. K4a is 0.6 percentage points below the target: new job titles appear every day and not all match my keyword rules, so the KPI shows when the rules need an update.
+**Interpretation.** The data-quality KPIs (K3, K4b) are met. K1 and K2 are not met in the test period. The test period included manual runs and a run at the scheduled time on 6 December, but no runs happened on 3, 4, 7, 8 and 9 December. The AWS Academy lab has to be open for the schedule to run, and I did not open it on those days. This is a real limit of the lab setup; a production version would run in a normal AWS account. K4a is 0.6 percentage points below the target: new job titles appear every day and not all match my keyword rules, so the KPI shows when the rules need an update.
 
-**Measurement on 10 December** (first scheduled run with the final code, 10:00 UTC): 242 input records, 174 accepted, 68 repeated IDs removed, 0 rejected. K3b: 0 of 242 (0.0%), target met. K1 and K2 compare several days of runs, so they can be calculated from the second scheduled run (11 December) onwards. The queries are in `kpi_checks_Athena.sql`.
+**Measurement on 10 December** (run at the scheduled time with the final code, 10:00 UTC): 242 input records, 174 accepted, 68 repeated IDs removed, 0 rejected. K3b: 0 of 242 (0.0%), target met. K1 and K2 compare several days of runs, so they can be calculated from the next run at the scheduled time (11 December) onwards. The queries are in `kpi_checks_Athena.sql`.
 
 ### 6.3 Evidence that the pipeline runs repeatedly
 
-Eight runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi_run_history ORDER BY processed_ts;`). Times are UTC.
+Eight runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi_run_history ORDER BY processed_ts;`). Times are UTC. Runs 7 and 8 happened at the scheduled time of 10:00 UTC; the earlier runs were started by hand during development.
 
 | # | Run time | Trigger | Input records | Repeated IDs removed | Accepted | Rejected |
 |---|---|---|---:|---:|---:|---:|
@@ -194,13 +194,13 @@ Eight runs are recorded in `kpi_run_history` (`SELECT * FROM career_partners.kpi
 | 4 | 2026-12-02 21:09 | Manual test | 238 | 60 | 178 | 0 |
 | 5 | 2026-12-02 22:26 | Manual test | 238 | 60 | 178 | 0 |
 | 6 | 2026-12-05 21:36 | Manual reference run | 238 | 65 | 173 | 0 |
-| 7 | 2026-12-06 10:00 | **Scheduled (EventBridge)** | 238 | 67 | 171 | 0 |
-| 8 | 2026-12-10 10:00 | **Scheduled (EventBridge)** | 242 | 68 | 174 | 0 |
+| 7 | 2026-12-06 10:00 | At scheduled time (10:00 UTC) | 238 | 67 | 171 | 0 |
+| 8 | 2026-12-10 10:00 | At scheduled time (10:00 UTC) | 242 | 68 | 174 | 0 |
 
-The scheduled run on 6 December saved eight responses, rejected no records and completed ingestion in approximately **8.76 seconds**, including the cleaning invocation. Request IDs link raw files and historical output to the same run.
+The run at the scheduled time on 6 December saved eight responses, rejected no records and completed ingestion in approximately **8.76 seconds**, including the cleaning invocation. Request IDs link raw files and historical output to the same run.
 
 <details>
-<summary>Earlier validation screenshots (6 December snapshot)</summary>
+<summary>Earlier validation screenshots (previous snapshot, 173 records, run of 5 December)</summary>
 
 <img width="725" height="367" alt="Freshness check" src="https://github.com/user-attachments/assets/77ae3603-78e6-42c5-b711-1abfd224b566" />
 
@@ -216,6 +216,8 @@ AWS describes [freshness](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-t
 
 ### 6.4 Limits of the KPIs
 
+- K2 counts any day with a cleaning report, including a day when I started a run by hand.
+- K1 measures the gap between recorded runs, not the age of the data. The age per source is checked in `athena_analysis.sql`.
 - K4a measures that a direction was assigned, not that it is correct. Checking accuracy would need a manually labelled sample.
 - K4b uses a synthetic survey, so it shows the method, not real student demand.
 - K5 uses the estimate from the Pricing Calculator, not a real bill.
@@ -487,7 +489,7 @@ Probability and impact use Low, Medium and High ratings.
 | Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
 | Scheduled runs missed because the AWS Academy lab is not open | High (it happened, see section 6) | Medium | Open the lab every morning before 10:00 UTC; a production version would run in a normal AWS account. Missed days are counted in KPI K2. |
-| API failure or changed response format | Medium | High | Raw files and logs are retained. Retries and alerts are planned, not yet implemented. The rejected-records KPI (K3b) would show a format change. |
+| API failure or changed response format | Medium | High | Raw files and logs are retained. Check CloudWatch logs and missing run reports for failed runs. Use the rejection rate to monitor invalid records in completed runs. Retries and alerts are planned, not yet implemented. |
 | Incorrect classification or extraction | High | High | Review samples and update rules. KPI K4a shows when coverage drops. |
 | Biased priorities from synthetic or limited data | High | High | Collect real responses and broaden sources. |
 | Outdated manual dashboard export | Medium | Medium | Check freshness and record export versions. |
