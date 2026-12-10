@@ -180,7 +180,7 @@ The project measures five KPIs from five categories. Every target has a basis in
 
 **Interpretation.** The data-quality KPIs (K3, K4b) are met. K1 and K2 are not met in the test period. The test period included manual runs and a run at the scheduled time on 6 December, but no runs happened on 3, 4, 7, 8 and 9 December. The AWS Academy lab has to be open for the schedule to run, and I did not open it on those days. This is a real limit of the lab setup; a production version would run in a normal AWS account. K4a is 0.6 percentage points below the target: new job titles appear every day and not all match my keyword rules, so the KPI shows when the rules need an update.
 
-**Measurement on 10 December** (run at the scheduled time with the final code, 10:00 UTC): 242 input records, 174 accepted, 68 repeated IDs removed, 0 rejected. K3b: 0 of 242 (0.0%), target met. K1 and K2 compare several days of runs, so they can be calculated from the next run at the scheduled time (11 December) onwards. The queries are in `kpi_checks_Athena.sql`.
+**Measurement on 10 December** (run at the scheduled time with the final code, 10:00 UTC): 242 input records, 174 accepted, 68 repeated IDs removed, 0 rejected. K3b: 0 of 242 (0.0%), target met. K1 becomes available after the second recorded run. K2 is calculated over completed days and can first be calculated on 11 December, using the result for 10 December. The queries are in `kpi_checks_Athena.sql`.
 
 ### 6.3 Evidence that the pipeline runs repeatedly
 
